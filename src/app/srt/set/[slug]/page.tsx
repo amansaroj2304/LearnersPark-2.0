@@ -41,8 +41,9 @@ export default async function SrtSetPage({ params }: { params: Promise<{ slug: s
           <p className="mt-4 text-xs font-bold tracking-[0.14em] text-ink/45 uppercase">SRT · Psychology · {set.title}</p>
           <h1 className="mt-2 text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold tracking-[-0.03em] text-ink">{set.title}</h1>
           <p className="mt-2 max-w-2xl text-sm text-ink/60">
-            {set.situations.length} situations in 6 pages of {SRT_TIMINGS.perPage}. Write one short reaction per
-            situation — what the person does next. The 30-minute clock starts when you press Start.
+            {set.situations.length} situations in 6 pages of {SRT_TIMINGS.perPage}. Read each one and write a short
+            reaction on paper — what the person does next. There is no typing: after the 30-minute test you upload a
+            PDF or photo of your sheet.
           </p>
 
           <div className="mt-6">

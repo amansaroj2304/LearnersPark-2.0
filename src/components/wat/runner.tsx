@@ -6,8 +6,6 @@ import { WAT_TIMINGS } from "@/lib/wat/config";
 
 type Phase = "idle" | "run" | "done";
 
-const fmt = (s: number) => `0:${String(s).padStart(2, "0")}`;
-
 export function WatRunner({ title, words }: { title: string; words: string[] }) {
   const total = words.length;
   const duration = WAT_TIMINGS.wordSeconds;
@@ -96,9 +94,6 @@ export function WatRunner({ title, words }: { title: string; words: string[] }) 
             {phase === "idle" ? `${total} words · ${duration} s each` : phase === "done" ? "Set complete" : `Word ${index + 1} of ${total}`}
           </p>
         </div>
-        <span className="rounded-full bg-ink/5 px-3 py-1 text-sm font-semibold text-ink/70">
-          {phase === "run" ? `Write — ${fmt(left)}` : phase === "done" ? "Time up" : `${duration} s per word`}
-        </span>
       </div>
 
       <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
