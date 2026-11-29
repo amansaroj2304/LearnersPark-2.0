@@ -8,7 +8,7 @@ import { SETS, SRT_TIMINGS } from "@/lib/srt/config";
 export const metadata: Metadata = {
   title: "SRT — Situation Reaction Test practice sets | Learners Park",
   description:
-    "Practise the SSB Situation Reaction Test page by page: 60 situations in 6 pages of 10, 30 minutes on the clock, answers saved in your browser.",
+    "Practise the SSB Situation Reaction Test page by page: 60 situations in 6 pages of 10, 30 minutes on the clock, write on paper and upload your sheet at the end.",
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -31,15 +31,15 @@ export default function SrtPage() {
           </h1>
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink/65">
             {SETS.length} practice sets, each with 60 situations laid out in 6 pages of 10. You get{" "}
-            {SRT_TIMINGS.totalSeconds / 60} minutes for the whole set: write the first reaction that comes to mind,
-            page by page. Answers save automatically in your browser and the test submits itself when the clock runs out.
+            {SRT_TIMINGS.totalSeconds / 60} minutes for the whole set: read each situation on screen and write the first
+            reaction that comes to mind on paper. When the test ends, upload a PDF or photo of your sheet right there.
           </p>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             {[
               { k: "60", v: "Situations per set, in 6 pages of 10." },
               { k: "30 min", v: "For the whole set — the clock starts with you." },
-              { k: "Auto", v: "Answers save as you type; submit or let time end." },
+              { k: "Upload", v: "PDF or photo of your sheet, at the end of the test." },
             ].map((s) => (
               <div key={s.k} className="rounded-xl border border-ink/10 bg-white p-4">
                 <p className="text-2xl font-extrabold text-crimson">{s.k}</p>

@@ -1,68 +1,45 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { playClick } from "@/lib/sound";
 import { SRT_TIMINGS } from "@/lib/srt/config";
+import { uploadSrtSheet } from "@/app/srt/actions";
 
-type Stage = "intro" | "test" | "result";
+type Stage = "intro" | "test" | "upload";
 
 const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
 export function SrtRunner({ title, slug, situations }: { title: string; slug: string; situations: string[] }) {
   const perPage = SRT_TIMINGS.perPage;
   const totalPages = Math.ceil(situations.length / perPage);
-  const storageKey = `lp.srt.${slug}`;
 
   const [stage, setStage] = useState<Stage>("intro");
   const [page, setPage] = useState(0);
-  const [reactions, setReactions] = useState<string[]>(() => new Array(situations.length).fill(""));
   const [remaining, setRemaining] = useState<number>(SRT_TIMINGS.totalSeconds);
-  const [loaded, setLoaded] = useState(false);
+  const [timeUp, setTimeUp] = useState(false);
   const endsAt = useRef(0);
   const finished = useRef(false);
 
-  // Answers live in localStorage, so they are read after mount to keep SSR stable.
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(storageKey);
-      if (raw) {
-        const saved = JSON.parse(raw) as { reactions?: string[] };
-        if (Array.isArray(saved.reactions)) {
-          // eslint-disable-next-line react-hooks/set-state-in-effect
-          setReactions(
-            new Array(situations.length).fill("").map((_, i) => (typeof saved.reactions?.[i] === "string" ? saved.reactions[i] : "")),
-          );
-        }
-      }
-    } catch {
-      /* ignore corrupt storage */
-    }
-    setLoaded(true);
-  }, [storageKey, situations.length]);
+  const [file, setFile] = useState<File | null>(null);
+  const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [pending, startTransition] = useTransition();
+  const fileInput = useRef<HTMLInputElement>(null);
 
-  const save = useCallback(
-    (next: string[]) => {
-      try {
-        window.localStorage.setItem(storageKey, JSON.stringify({ reactions: next, at: new Date().toISOString() }));
-      } catch {
-        /* storage full or blocked */
-      }
-    },
-    [storageKey],
-  );
-
-  const submit = useCallback(() => {
+  const endTest = useCallback((expired: boolean) => {
     if (finished.current) return;
     finished.current = true;
     playClick("section");
-    save(reactions);
-    setStage("result");
+    setTimeUp(expired);
+    setStage("upload");
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [reactions, save]);
+  }, []);
 
   const start = () => {
     finished.current = false;
+    setFile(null);
+    setFeedback(null);
+    setTimeUp(false);
     playClick("section");
     endsAt.current = Date.now() + SRT_TIMINGS.totalSeconds * 1000;
     setRemaining(SRT_TIMINGS.totalSeconds);
@@ -76,7 +53,7 @@ export function SrtRunner({ title, slug, situations }: { title: string; slug: st
     const tick = () => {
       const left = Math.max(0, Math.ceil((endsAt.current - Date.now()) / 1000));
       setRemaining(left);
-      if (left === 0) submit();
+      if (left === 0) endTest(true);
     };
     tick();
     const id = setInterval(tick, 250);
@@ -88,16 +65,7 @@ export function SrtRunner({ title, slug, situations }: { title: string; slug: st
       clearInterval(id);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [stage, submit]);
-
-  const update = (index: number, value: string) => {
-    setReactions((prev) => {
-      const next = [...prev];
-      next[index] = value;
-      save(next);
-      return next;
-    });
-  };
+  }, [stage, endTest]);
 
   const go = (next: number) => {
     playClick("next");
@@ -105,7 +73,24 @@ export function SrtRunner({ title, slug, situations }: { title: string; slug: st
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const answered = reactions.filter((r) => r.trim()).length;
+  const submitUpload = () => {
+    if (!file) {
+      setFeedback({ ok: false, message: "Choose a PDF or photo of your written sheet first." });
+      return;
+    }
+    const data = new FormData();
+    data.set("file", file);
+    data.set("set", slug);
+    startTransition(async () => {
+      const result = await uploadSrtSheet(data);
+      setFeedback(result);
+      if (result.ok) {
+        setFile(null);
+        if (fileInput.current) fileInput.current.value = "";
+      }
+    });
+  };
+
   const startIndex = page * perPage;
   const pageItems = situations.slice(startIndex, startIndex + perPage);
   const isLast = page === totalPages - 1;
@@ -115,18 +100,12 @@ export function SrtRunner({ title, slug, situations }: { title: string; slug: st
       <div className="rounded-2xl border border-ink/10 bg-white p-5 sm:p-6">
         <h2 className="text-lg font-bold text-ink">{title} — instructions</h2>
         <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-ink/65">
-          <li>· {situations.length} situations in {totalPages} pages of {perPage}.</li>
+          <li>· {situations.length} situations in {totalPages} pages of {perPage}, shown in bold.</li>
           <li>· 30 minutes for the whole set — the clock starts when you press Start.</li>
-          <li>· Write the first reaction that comes to mind: what the person in the situation does.</li>
-          <li>· Answers save automatically in this browser, so a refresh does not lose them.</li>
-          <li>· The test submits itself when the 30 minutes are over; you can also submit earlier.</li>
+          <li>· Read each situation and write the first reaction that comes to mind on paper. There is no typing here.</li>
+          <li>· The situations stay on screen; use Next page to move through all {totalPages} pages.</li>
+          <li>· After the test (or when time runs out) you get an upload step for a scan or photo of your sheet.</li>
         </ul>
-        {loaded && answered > 0 ? (
-          <p className="mt-3 rounded-lg bg-gold/10 px-3 py-2 text-xs text-[#6b520f]">
-            {answered} saved {answered === 1 ? "reaction" : "reactions"} found from an earlier attempt — they will be
-            loaded when you start.
-          </p>
-        ) : null}
         <button
           type="button"
           onClick={start}
@@ -138,41 +117,80 @@ export function SrtRunner({ title, slug, situations }: { title: string; slug: st
     );
   }
 
-  if (stage === "result") {
+  if (stage === "upload") {
     return (
       <div className="rounded-2xl border border-ink/10 bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-ink">{title} — result</h2>
-          <span className="rounded-full bg-ink/5 px-3 py-1 text-sm font-semibold text-ink/70">
-            {answered} of {situations.length} reactions written
+          <h2 className="text-lg font-bold text-ink">
+            {title} — {timeUp ? "time up" : "test complete"}
+          </h2>
+          <span className="rounded-full bg-[#2f9e5b]/10 px-3 py-1 text-sm font-semibold text-[#2f7a48]">
+            Upload your written sheet
           </span>
         </div>
-        <div className="mt-4 space-y-3">
-          {situations.map((q, i) => (
-            <div key={i} className="rounded-xl border border-ink/10 p-3">
-              <p className="text-sm font-semibold text-ink/80">
-                {i + 1}. {q}
-              </p>
-              <p className="mt-1 whitespace-pre-line text-sm text-ink/60">
-                {reactions[i].trim() || <span className="text-ink/35">(no reaction)</span>}
-              </p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-5 flex flex-wrap gap-2">
+
+        <p className="mt-3 text-sm leading-relaxed text-ink/65">
+          Write your reactions on paper during the test, then upload a soft copy here — one PDF or one clear photo of
+          the sheet.
+        </p>
+
+        <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-ink/60">
+          <li>· Scan or photograph all {totalPages} pages and combine them into a single PDF if you can.</li>
+          <li>· PDF, JPG, PNG or WebP, up to 10 MB.</li>
+          <li>· Check that the writing is readable before uploading — write your name and set name on the sheet.</li>
+          <li>· The file is saved privately and copied to Google Drive at the next sync.</li>
+        </ul>
+
+        <div className="mt-5 rounded-xl border border-dashed border-ink/20 bg-bg-light p-4">
+          <label htmlFor="srt-file" className="block text-sm font-semibold text-ink">
+            Upload your sheet (PDF or image)
+          </label>
+          <input
+            id="srt-file"
+            ref={fileInput}
+            type="file"
+            accept="application/pdf,image/*"
+            onChange={(e) => {
+              setFile(e.target.files?.[0] ?? null);
+              setFeedback(null);
+            }}
+            className="mt-2 block w-full text-sm text-ink/70 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-ink/85"
+          />
+          {file ? <p className="mt-2 text-xs text-ink/55">Selected: {file.name}</p> : null}
           <button
             type="button"
-            onClick={start}
-            className="inline-flex h-10 items-center rounded-lg bg-crimson px-5 text-sm font-semibold text-white hover:bg-crimson-shape"
+            onClick={submitUpload}
+            disabled={pending}
+            className="mt-3 inline-flex h-10 items-center rounded-lg bg-crimson px-5 text-sm font-semibold text-white hover:bg-crimson-shape disabled:opacity-60"
           >
-            Run again
+            {pending ? "Uploading…" : "Upload sheet"}
           </button>
+        </div>
+
+        {feedback ? (
+          <p
+            className={`mt-3 rounded-lg px-3 py-2 text-sm ${
+              feedback.ok ? "bg-[#2f9e5b]/10 text-[#2f7a48]" : "bg-crimson/10 text-crimson"
+            }`}
+          >
+            {feedback.message}
+          </p>
+        ) : null}
+
+        <div className="mt-5 flex flex-wrap gap-2">
           <Link
             href="/srt"
             className="inline-flex h-10 items-center rounded-lg border border-ink/15 px-5 text-sm font-semibold text-ink hover:bg-ink/5"
           >
             All SRT sets
           </Link>
+          <button
+            type="button"
+            onClick={start}
+            className="inline-flex h-10 items-center rounded-lg border border-ink/15 px-5 text-sm font-semibold text-ink hover:bg-ink/5"
+          >
+            Take this set again
+          </button>
         </div>
       </div>
     );
@@ -203,29 +221,20 @@ export function SrtRunner({ title, slug, situations }: { title: string; slug: st
         />
       </div>
 
-      <div className="mt-5 space-y-4">
-        {pageItems.map((q, offset) => {
-          const i = startIndex + offset;
-          return (
-            <div key={i} className="rounded-xl border border-ink/10 p-4">
-              <label htmlFor={`srt-${i}`} className="block text-sm font-semibold leading-relaxed text-ink/80">
-                <span className="mr-1 font-extrabold text-crimson">{i + 1}.</span>
-                {q}
-              </label>
-              <textarea
-                id={`srt-${i}`}
-                value={reactions[i]}
-                onChange={(e) => update(i, e.target.value)}
-                rows={2}
-                placeholder="He…"
-                className="mt-2 w-full rounded-lg border border-ink/15 px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-ink/30"
-              />
-            </div>
-          );
-        })}
-      </div>
+      <ol className="mt-5 space-y-3">
+        {pageItems.map((q, offset) => (
+          <li key={startIndex + offset} className="flex gap-3 rounded-xl border border-ink/10 px-4 py-3.5">
+            <span className="mt-0.5 text-sm font-extrabold text-crimson tabular-nums">{startIndex + offset + 1}.</span>
+            <p className="text-base font-bold leading-relaxed text-ink sm:text-[17px]">{q}</p>
+          </li>
+        ))}
+      </ol>
 
-      <div className="mt-5 flex flex-wrap items-center gap-2">
+      <p className="mt-4 text-xs text-ink/45">
+        Write your reaction on paper — there is no typing. Upload your sheet at the end.
+      </p>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => go(page - 1)}
@@ -234,27 +243,31 @@ export function SrtRunner({ title, slug, situations }: { title: string; slug: st
         >
           Previous page
         </button>
+        {isLast ? (
+          <button
+            type="button"
+            onClick={() => endTest(false)}
+            className="inline-flex h-10 items-center rounded-lg bg-crimson px-5 text-sm font-semibold text-white hover:bg-crimson-shape"
+          >
+            Finish &amp; upload
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => go(page + 1)}
+            className="inline-flex h-10 items-center rounded-lg bg-crimson px-5 text-sm font-semibold text-white hover:bg-crimson-shape"
+          >
+            Next page
+          </button>
+        )}
         <button
           type="button"
-          onClick={() => go(page + 1)}
-          disabled={isLast}
-          className="inline-flex h-10 items-center rounded-lg border border-ink/15 px-4 text-sm font-semibold text-ink hover:bg-ink/5 disabled:cursor-not-allowed disabled:opacity-40"
+          onClick={() => endTest(false)}
+          className="inline-flex h-10 items-center rounded-lg border border-ink/15 px-4 text-sm font-semibold text-ink/70 hover:bg-ink/5"
         >
-          Next page
+          End test early
         </button>
-        <button
-          type="button"
-          onClick={submit}
-          className="inline-flex h-10 items-center rounded-lg bg-crimson px-5 text-sm font-semibold text-white hover:bg-crimson-shape"
-        >
-          {isLast ? "Submit test" : "Submit early"}
-        </button>
-        <span className="text-xs font-semibold text-ink/45">{answered} / {situations.length} written</span>
       </div>
-
-      <p className="mt-3 text-xs text-ink/45">
-        Answers save automatically in this browser. The clock runs for 30 minutes and submits the test when it ends.
-      </p>
     </div>
   );
 }
