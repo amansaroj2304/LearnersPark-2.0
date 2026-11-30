@@ -14,6 +14,7 @@ import {
   LogOut,
   ScrollText,
   Users,
+  UserRound,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ const items = [
   { href: "/admin/opam", label: "OPAM", icon: BrainCircuit },
   { href: "/admin/ssb", label: "SSB tests", icon: ShieldCheck },
   { href: "/admin/dossier", label: "Daily drills", icon: ClipboardList },
+  { href: "/admin/mentorship", label: "Mentorship", icon: UserRound },
   { href: "/admin/logins", label: "Login activity", icon: LogIn },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText },
   { href: "/admin/account", label: "Account", icon: KeyRound },

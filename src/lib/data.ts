@@ -9,5 +9,5 @@ export const navLinks: NavLink[] = [
   { label: "OPAM", href: "/opam" },
   { label: "SSB", href: "/ssb" },
   { label: "Daily Drills", href: "/dossier" },
-  { label: "Mentorship", href: "#mentorship", soon: true },
+  { label: "Mentorship", href: "/mentorship" },
 ];
