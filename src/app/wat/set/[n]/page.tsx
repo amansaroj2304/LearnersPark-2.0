@@ -50,7 +50,7 @@ export default async function WatSetPage({ params }: { params: Promise<{ n: stri
           </p>
 
           <div className="mt-6">
-            <WatRunner title={set.title} words={set.words} />
+            <WatRunner title={set.title} words={set.words} setId={set.id} />
           </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm font-semibold">

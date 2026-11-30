@@ -18,8 +18,8 @@ function extFor(file: File) {
 
 /**
  * Stores a soft copy (PDF or photo) of a candidate's handwritten SRT sheet.
- * Files go to the same private bucket as PPDT sheets, named `SRT-…` so the
- * existing Drive sync picks them up and the folder stays easy to scan.
+ * Files go to the `srt/` prefix of the private uploads bucket; the Drive sync
+ * copies them into the "srt uploaded" folder.
  */
 export async function uploadSrtSheet(formData: FormData): Promise<SrtUploadResult> {
   const file = formData.get("file");
@@ -46,7 +46,7 @@ export async function uploadSrtSheet(formData: FormData): Promise<SrtUploadResul
     `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}` +
     `-${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}`;
   const rand = Math.random().toString(36).slice(2, 8);
-  const path = `ppdt/SRT-${stamp}-${set}-${rand}.${extFor(file)}`;
+  const path = `srt/SRT-${stamp}-${set}-${rand}.${extFor(file)}`;
 
   const bytes = Buffer.from(await file.arrayBuffer());
   const { error } = await client.storage.from("ppdt-uploads").upload(path, bytes, {
@@ -61,6 +61,6 @@ export async function uploadSrtSheet(formData: FormData): Promise<SrtUploadResul
 
   return {
     ok: true,
-    message: `Saved (${path.split("/").pop()}). It is copied to Google Drive at the next sync.`,
+    message: `Saved (${path.split("/").pop()}). It is copied to the Drive folder “srt uploaded” at the next sync.`,
   };
 }

@@ -138,7 +138,7 @@ export function SrtRunner({ title, slug, situations }: { title: string; slug: st
           <li>· Scan or photograph all {totalPages} pages and combine them into a single PDF if you can.</li>
           <li>· PDF, JPG, PNG or WebP, up to 10 MB.</li>
           <li>· Check that the writing is readable before uploading — write your name and set name on the sheet.</li>
-          <li>· The file is saved privately and copied to Google Drive at the next sync.</li>
+          <li>· The file is saved privately and copied to the Drive folder “srt uploaded” at the next sync.</li>
         </ul>
 
         <div className="mt-5 rounded-xl border border-dashed border-ink/20 bg-bg-light p-4">
