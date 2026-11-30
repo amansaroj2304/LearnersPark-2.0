@@ -15,16 +15,13 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { Container } from "@/components/ui/container";
 import { buttonClasses } from "@/components/ui/button";
 import { getStudentContext } from "@/lib/mentorship/access";
-import { createClient } from "@/lib/supabase/server";
-import { formatInr } from "@/lib/mentorship/constants";
-import type { ProgramRow } from "@/lib/mentorship/access";
 
 export const instant = false;
 
 export const metadata: Metadata = {
   title: "SSB Mentorship Programme | Learners Park",
   description:
-    "A structured SSB mentorship programme: free foundation access for every candidate and premium personal mentoring with evaluations, sessions and mock assessments.",
+    "A structured SSB mentorship programme, free for every registered candidate: roadmap, evaluated practice, live sessions and mock assessments at no cost.",
 };
 
 const modules = [
@@ -57,24 +54,13 @@ const modules = [
 const steps = [
   { title: "Register once", body: "Your Learners Park account becomes your permanent mentorship profile." },
   { title: "Get the free roadmap", body: "The foundation programme activates automatically with your student ID." },
-  { title: "Choose a mentor", body: "Premium candidates are matched with an approved mentor by the programme team." },
+  { title: "Get a mentor", body: "The programme team assigns an approved mentor to every candidate." },
   { title: "Practise and submit", body: "Work through assignments and submit written, audio, video or document responses." },
   { title: "Review feedback", body: "Every evaluation carries strengths, improvement areas and next activities." },
 ];
 
 export default async function MentorshipPage() {
   const context = await getStudentContext();
-  const supabase = await createClient();
-  const { data: programs } = await supabase
-    .from("programs")
-    .select("id,slug,name,tier,tagline,description,price_paise,duration_days,features,mentor_support,sort_order,is_active,evaluation_quota,session_quota")
-    .eq("is_active", true)
-    .order("sort_order");
-
-  const plans = (programs ?? []) as ProgramRow[];
-  const free = plans.find((plan) => plan.tier === "free");
-  const premium = plans.filter((plan) => plan.tier === "premium");
-  const featured = premium.find((plan) => plan.slug === "premium-complete") ?? premium[0];
 
   return (
     <div className="min-h-screen bg-bg-light">
@@ -102,11 +88,11 @@ export default async function MentorshipPage() {
                 </Link>
               ) : (
                 <Link href="/login?next=/mentorship/dashboard" className={buttonClasses("primary", "md", "gap-2")}>
-                  Start with the free programme <ArrowRight className="h-4 w-4" />
+                  Start free <ArrowRight className="h-4 w-4" />
                 </Link>
               )}
-              <Link href="#plans" className={buttonClasses("outline", "md")}>
-                Compare programmes
+              <Link href="#included" className={buttonClasses("outline", "md")}>
+                See what is included
               </Link>
             </div>
             <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-ink/10 pt-6">
@@ -183,96 +169,62 @@ export default async function MentorshipPage() {
         </Container>
       </section>
 
-      <section id="plans" className="border-y border-ink/10 bg-white py-16">
+      <section id="included" className="border-y border-ink/10 bg-white py-16">
         <Container>
           <div className="max-w-2xl">
-            <p className="text-[11px] font-bold tracking-[0.2em] text-crimson uppercase">Free and premium</p>
+            <p className="text-[11px] font-bold tracking-[0.2em] text-crimson uppercase">Free for everyone</p>
             <h2 className="mt-2 text-[clamp(1.7rem,3vw,2.3rem)] font-extrabold tracking-[-0.03em] text-ink">
-              Start free. Add a mentor when you are ready.
+              The whole programme. At no cost.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-ink/60">
-              Free candidates get the foundation roadmap and practice material. Premium candidates get
-              a dedicated mentor, individual evaluation and scheduled sessions. Upgrading keeps the
-              same account and every past record.
+              There is no premium tier and nothing to buy. Every registered candidate gets the same
+              complete mentorship programme — roadmap, evaluated practice, mentor support and live
+              sessions — with the same permanent profile and history.
             </p>
           </div>
 
-          <div className="mt-10 grid gap-5 lg:grid-cols-2">
-            {free && (
-              <article className="rounded-3xl border border-ink/12 bg-[#fafaf4] p-7">
-                <p className="text-[11px] font-bold tracking-[0.16em] text-ink/45 uppercase">Free access</p>
-                <h3 className="mt-2 text-2xl font-extrabold text-ink">{free.name}</h3>
-                <p className="mt-1 text-sm text-ink/55">{free.tagline}</p>
-                <p className="mt-6 text-4xl font-extrabold tracking-[-0.03em] text-ink">₹0</p>
-                <p className="text-xs text-ink/50">For every registered candidate</p>
-                <ul className="mt-6 space-y-2.5">
-                  {(free.features ?? []).map((feature) => (
-                    <li key={feature} className="flex gap-2.5 text-sm text-ink/75">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-olive-deep" strokeWidth={2.6} />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={context ? "/mentorship/dashboard" : "/login?next=/mentorship/dashboard"}
-                  className={buttonClasses("outline", "md", "mt-8 w-full")}
-                >
-                  {context ? "Open my dashboard" : "Create a free account"}
-                </Link>
-              </article>
-            )}
-
-            {featured && (
-              <article className="relative rounded-3xl border-2 border-crimson bg-ink p-7 text-white">
-                <span className="absolute -top-3 left-7 rounded-md bg-gold px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-ink uppercase">
-                  Most complete
-                </span>
-                <p className="text-[11px] font-bold tracking-[0.16em] text-gold uppercase">Premium</p>
-                <h3 className="mt-2 text-2xl font-extrabold">{featured.name}</h3>
-                <p className="mt-1 text-sm text-white/60">{featured.tagline}</p>
-                <p className="mt-6 text-4xl font-extrabold tracking-[-0.03em]">
-                  {formatInr(featured.price_paise)}
-                </p>
-                <p className="text-xs text-white/50">
-                  {featured.duration_days ? `${featured.duration_days} days of mentoring` : "Open-ended"}
-                </p>
-                <ul className="mt-6 space-y-2.5">
-                  {(featured.features ?? []).map((feature) => (
-                    <li key={feature} className="flex gap-2.5 text-sm text-white/85">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" strokeWidth={2.6} />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={context ? "/mentorship/plans" : "/login?next=/mentorship/plans"}
-                  className={buttonClasses("primary", "md", "mt-8 w-full bg-gold text-ink hover:bg-gold/90")}
-                >
-                  View premium plans
-                </Link>
-                <p className="mt-4 text-[11px] leading-relaxed text-white/45">
-                  Payment activates access only after the payment gateway or the programme team
-                  verifies it.
-                </p>
-              </article>
-            )}
-          </div>
-
-          {premium.length > 1 && (
-            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {premium
-                .filter((plan) => plan.id !== featured?.id)
-                .map((plan) => (
-                  <div key={plan.id} className="rounded-2xl border border-ink/10 bg-[#fafaf4] p-5">
-                    <p className="text-sm font-bold text-ink">{plan.name}</p>
-                    <p className="mt-1 text-xs text-ink/55">
-                      {formatInr(plan.price_paise)} · {plan.duration_days} days
-                    </p>
-                    <p className="mt-2 text-xs leading-relaxed text-ink/55">{plan.tagline}</p>
-                  </div>
+          <div className="mt-10 grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
+            <article className="rounded-3xl border-2 border-crimson bg-ink p-7 text-white">
+              <span className="inline-block rounded-md bg-gold px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-ink uppercase">
+                Full access
+              </span>
+              <p className="mt-5 text-4xl font-extrabold tracking-[-0.03em]">₹0</p>
+              <p className="text-xs text-white/50">For every registered candidate, always</p>
+              <ul className="mt-6 space-y-2.5">
+                {[
+                  "Six-module roadmap and all practice assignments",
+                  "Mentor evaluation with criterion-level feedback",
+                  "One-to-one, group and mock SSB sessions",
+                  "Permanent student ID and full submission history",
+                ].map((feature) => (
+                  <li key={feature} className="flex gap-2.5 text-sm text-white/85">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" strokeWidth={2.6} />
+                    {feature}
+                  </li>
                 ))}
+              </ul>
+              <Link
+                href={context ? "/mentorship/dashboard" : "/login?next=/mentorship/dashboard"}
+                className={buttonClasses("primary", "md", "mt-8 w-full bg-gold text-ink hover:bg-gold/90")}
+              >
+                {context ? "Open my dashboard" : "Create a free account"}
+              </Link>
+            </article>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                { title: "No payment", body: "No card details, subscriptions or checkout. The team will announce separately if paid plans are introduced later." },
+                { title: "Mentor allocation", body: "The programme team matches each candidate to an approved mentor based on profile and capacity." },
+                { title: "One profile", body: "Registration gives you a permanent student ID; every submission and evaluation stays in the same history." },
+                { title: "Developmental only", body: "Feedback is internal learning support, not an official SSB, psychologist or selection board assessment." },
+              ].map((item) => (
+                <div key={item.title} className="rounded-2xl border border-ink/10 bg-[#fafaf4] p-5">
+                  <p className="font-bold text-ink">{item.title}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-ink/60">{item.body}</p>
+                </div>
+              ))}
             </div>
-          )}
+          </div>
         </Container>
       </section>
 
@@ -335,7 +287,7 @@ export default async function MentorshipPage() {
               </p>
             </div>
             <Link href="/mentorship/plans" className="text-sm font-bold text-crimson hover:underline">
-              See every plan →
+              What is included →
             </Link>
           </div>
         </Container>

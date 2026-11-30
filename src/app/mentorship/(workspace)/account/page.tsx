@@ -35,9 +35,9 @@ export default async function AccountPage({
     <div className="space-y-8">
       <PageTitle
         eyebrow="Account"
-        title="Your profile and plan"
-        description="One permanent student identity. Upgrading adds a subscription to this account — it never creates a second profile."
-        action={<ActionLink href="/mentorship/plans">Plans and upgrade</ActionLink>}
+        title="Your profile"
+        description="One permanent student identity. The mentorship programme is free for every candidate, so there is nothing to upgrade."
+        action={<ActionLink href="/mentorship/plans">What is included</ActionLink>}
       />
 
       {saved && (
@@ -113,29 +113,16 @@ export default async function AccountPage({
         </Panel>
 
         <div className="space-y-6">
-          <Panel title="Current plan">
+          <Panel title="Programme access">
             <div className="rounded-2xl bg-ink p-5 text-white">
-              <p className="text-[11px] font-bold tracking-[0.16em] text-gold uppercase">Active programme</p>
-              <p className="mt-1 text-2xl font-extrabold">{context.plan.program?.name ?? "Free mentorship"}</p>
-              <p className="mt-1 text-sm text-white/60">
-                {context.plan.tier === "premium"
-                  ? context.plan.expiresAt
-                    ? `Premium access until ${formatDate(context.plan.expiresAt)}`
-                    : "Premium access without an expiry date"
-                  : "Foundation access, always available"}
+              <p className="text-[11px] font-bold tracking-[0.16em] text-gold uppercase">Access level</p>
+              <p className="mt-1 text-2xl font-extrabold">Full access</p>
+              <p className="mt-1 text-sm text-white/60">Free for every candidate, with no expiry.</p>
+              <p className="mt-3 text-xs text-white/45">
+                All modules, assignments, mentor evaluations and sessions are included. No payment or
+                subscription is required.
               </p>
-              {context.plan.tier === "premium" && (
-                <p className="mt-3 text-xs text-white/45">
-                  When premium expires, your account, submissions and evaluations stay available —
-                  premium-only content becomes read-only.
-                </p>
-              )}
             </div>
-            {context.plan.tier === "free" && (
-              <ActionLink href="/mentorship/plans" className="mt-4 w-full">
-                Upgrade to premium
-              </ActionLink>
-            )}
           </Panel>
 
           <Panel title="Subscription history">
@@ -168,7 +155,7 @@ export default async function AccountPage({
         </div>
       </div>
 
-      <Panel title="Payment history" description="Every payment is verified by the gateway or the programme team before access is granted.">
+      <Panel title="Payments" description="Payments are currently switched off: the programme is free for every candidate.">
         {payments?.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
@@ -204,7 +191,7 @@ export default async function AccountPage({
             </table>
           </div>
         ) : (
-          <p className="text-sm text-ink/55">No payments yet. The free programme needs no payment.</p>
+          <p className="text-sm text-ink/55">No payments are needed. Everything in the programme is free.</p>
         )}
       </Panel>
 

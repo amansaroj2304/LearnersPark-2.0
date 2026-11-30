@@ -56,7 +56,7 @@ export default async function AdminAssignmentsPage({
       </select>
       <select name="accessTier" defaultValue={assignment?.access_tier ?? "free"} className={inputClass}>
         <option value="free">Free tier</option>
-        <option value="premium">Premium tier</option>
+        <option value="premium">Full-access tier</option>
       </select>
       <select name="programId" defaultValue={assignment?.program_id ?? ""} className={inputClass}>
         <option value="">Any programme</option>

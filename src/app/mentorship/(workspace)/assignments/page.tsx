@@ -113,7 +113,7 @@ export default async function AssignmentsPage({
                   ) : (
                     <Pill tone="grey">Not started</Pill>
                   )}
-                  {assignment.access_tier === "premium" && <Pill tone="gold">Premium</Pill>}
+                  {assignment.access_tier === "premium" && <Pill tone="gold">Included</Pill>}
                 </div>
               </div>
               <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-ink/60">{assignment.instructions}</p>

@@ -87,7 +87,7 @@ export default async function AdminMentorshipStudents({
                     <span className="block text-[11px] text-ink/45">{student.attempts} attempts</span>
                   </td>
                   <td className="px-4 py-3">
-                    <Badge tone={premium ? "amber" : "grey"}>{premium ? premium.program?.name : "Free"}</Badge>
+                    <Badge tone="green">{premium ? premium.program?.name : "Full access"}</Badge>
                     {premium?.expires_at && (
                       <span className="mt-1 block text-[11px] text-ink/45">until {formatDate(premium.expires_at)}</span>
                     )}
