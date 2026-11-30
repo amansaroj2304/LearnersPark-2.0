@@ -1,9 +1,16 @@
 import { NextResponse } from "next/server";
 import { getStudentContext } from "@/lib/mentorship/access";
 import { getServiceClient } from "@/lib/supabase/service";
+import { MENTORSHIP_FREE_FOR_ALL } from "@/lib/mentorship/constants";
 import { createRazorpayOrder, razorpayConfigured, razorpayKeyId } from "@/lib/mentorship/razorpay";
 
 export async function POST(request: Request) {
+  if (MENTORSHIP_FREE_FOR_ALL) {
+    return NextResponse.json(
+      { error: "Payments are not open. The mentorship programme is free for every candidate." },
+      { status: 503 },
+    );
+  }
   const context = await getStudentContext();
   if (!context) {
     return NextResponse.json({ error: "Sign in to purchase a plan." }, { status: 401 });

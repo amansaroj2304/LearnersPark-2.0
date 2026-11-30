@@ -1,5 +1,8 @@
 /** Shared vocabulary for the mentorship programme. */
 
+/** Payments are paused: every candidate gets full access without paying. */
+export const MENTORSHIP_FREE_FOR_ALL = true;
+
 export const CATEGORIES = [
   "foundation",
   "psychology",

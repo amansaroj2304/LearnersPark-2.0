@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { MENTORSHIP_FREE_FOR_ALL } from "@/lib/mentorship/constants";
 
 export type StudentProfile = {
   id: string;
@@ -155,9 +156,11 @@ export const getStudentContext = cache(async (): Promise<StudentContext | null> 
     student,
     subscriptions,
     plan: {
-      tier: premium ? "premium" : "free",
-      program: active?.program ?? null,
-      expiresAt: premium?.expires_at ?? null,
+      // Payments are paused: treat every candidate as fully entitled and show
+      // the free programme so no upgrade or payment prompt appears.
+      tier: MENTORSHIP_FREE_FOR_ALL || premium ? "premium" : "free",
+      program: MENTORSHIP_FREE_FOR_ALL ? (free?.program ?? active?.program ?? null) : (active?.program ?? null),
+      expiresAt: MENTORSHIP_FREE_FOR_ALL ? null : (premium?.expires_at ?? null),
     },
     mentor,
     onboarded: Boolean(student.onboarded_at),

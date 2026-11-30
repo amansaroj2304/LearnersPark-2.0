@@ -122,15 +122,9 @@ export default async function MyMentorPage({
           </Panel>
         </div>
       ) : (
-        <Empty title={context.plan.tier === "premium" ? "Mentor allocation in progress" : "No mentor on the free plan"}>
-          {context.plan.tier === "premium"
-            ? "The programme team is matching you with a mentor."
-            : "Free candidates get the group roadmap, resources and announcements. Premium plans add a dedicated mentor and private doubt resolution."}
-          {context.plan.tier === "free" && (
-            <div className="mt-4">
-              <ActionLink href="/mentorship/plans">Compare premium plans</ActionLink>
-            </div>
-          )}
+        <Empty title="Mentor allocation in progress">
+          The programme team is matching you with a mentor. Mentor support is included for every
+          candidate at no cost.
         </Empty>
       )}
 

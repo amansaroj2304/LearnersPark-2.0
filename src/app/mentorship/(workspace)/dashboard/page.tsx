@@ -133,15 +133,9 @@ export default async function StudentDashboard() {
               </div>
             </div>
           ) : (
-            <Empty title={premium ? "Mentor allocation in progress" : "No personal mentor on the free plan"}>
-              {premium
-                ? "The programme team is matching you with a mentor. You will be notified as soon as the assignment is made."
-                : "Free candidates use the group roadmap and announcements. Upgrade to get a dedicated mentor and individual evaluation."}
-              {!premium && (
-                <div className="mt-4">
-                  <ActionLink href="/mentorship/plans">See premium plans</ActionLink>
-                </div>
-              )}
+            <Empty title="Mentor allocation in progress">
+              The programme team is matching you with a mentor. Every candidate gets mentor support at
+              no cost, and you will be notified as soon as the assignment is made.
             </Empty>
           )}
         </Panel>
@@ -200,7 +194,7 @@ export default async function StudentDashboard() {
             </ul>
           ) : (
             <Empty title="No sessions scheduled">
-              {context.mentor ? "Request a session from the Sessions page." : "Sessions are available on premium plans."}
+              {context.mentor ? "Request a session from the Sessions page." : "Sessions open once a mentor is assigned to you."}
             </Empty>
           )}
         </Panel>

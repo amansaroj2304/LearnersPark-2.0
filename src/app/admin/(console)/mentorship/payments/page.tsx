@@ -1,7 +1,9 @@
 import { Badge, DataTable, PageHeader } from "@/components/admin/ui";
 import { getAdminState, canWrite } from "@/lib/admin/auth";
 import { getServiceClient } from "@/lib/supabase/service";
+import { redirect } from "next/navigation";
 import { extendSubscription, recordManualPayment, refundPayment } from "@/lib/mentorship/actions/admin";
+import { MENTORSHIP_FREE_FOR_ALL } from "@/lib/mentorship/constants";
 import { formatDate, formatDateTime, formatInr } from "@/lib/mentorship/constants";
 
 export const instant = false;
@@ -36,6 +38,7 @@ export default async function AdminPaymentsPage({
 }: {
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
+  if (MENTORSHIP_FREE_FOR_ALL) redirect("/admin/mentorship");
   const { saved, error } = await searchParams;
   const state = await getAdminState();
   const writable = state.status === "ok" && canWrite(state.role);

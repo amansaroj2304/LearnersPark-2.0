@@ -92,7 +92,7 @@ export default async function StudentSessionsPage({
               </ul>
             ) : (
               <Empty title="No upcoming sessions">
-                {context.mentor ? "Request a session using the form." : "Premium candidates can book sessions with a mentor."}
+                {context.mentor ? "Request a session using the form." : "Sessions open once a mentor is assigned to you."}
               </Empty>
             )}
           </Panel>

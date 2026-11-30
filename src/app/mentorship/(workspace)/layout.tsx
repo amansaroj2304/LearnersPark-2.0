@@ -48,14 +48,8 @@ export default async function StudentWorkspaceLayout({ children }: { children: R
             <span className="rounded-md bg-ink/5 px-2 py-0.5 font-mono text-xs text-ink/60">
               {context.student.student_id}
             </span>
-            <span
-              className={`rounded-md px-2 py-0.5 text-[11px] font-bold uppercase ${
-                context.plan.tier === "premium"
-                  ? "bg-gold/20 text-[#7d5f10]"
-                  : "bg-olive/20 text-olive-deep"
-              }`}
-            >
-              {context.plan.program?.name ?? "Free"}
+            <span className="rounded-md bg-[#2f9e5b]/15 px-2 py-0.5 text-[11px] font-bold text-[#256e42] uppercase">
+              Full access · Free
             </span>
           </div>
           <div className="flex items-center gap-4 text-xs text-ink/55">
