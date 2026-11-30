@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { playClick } from "@/lib/sound";
 import { WAT_TIMINGS } from "@/lib/wat/config";
+import { uploadWatSheet } from "@/app/wat/actions";
 
 type Phase = "idle" | "run" | "done";
 
-export function WatRunner({ title, words }: { title: string; words: string[] }) {
+export function WatRunner({ title, words, setId }: { title: string; words: string[]; setId: number }) {
   const total = words.length;
   const duration = WAT_TIMINGS.wordSeconds;
   const [phase, setPhase] = useState<Phase>("idle");
@@ -15,6 +16,11 @@ export function WatRunner({ title, words }: { title: string; words: string[] }) 
   const [paused, setPaused] = useState(false);
   // Wall-clock deadline, so a throttled/background tab cannot stretch a word.
   const endsAt = useRef(0);
+
+  const [file, setFile] = useState<File | null>(null);
+  const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [pending, startTransition] = useTransition();
+  const fileInput = useRef<HTMLInputElement>(null);
 
   const showWord = useCallback(
     (next: number) => {
@@ -46,6 +52,9 @@ export function WatRunner({ title, words }: { title: string; words: string[] }) 
   }, [index, showWord]);
 
   const start = useCallback(() => {
+    setFile(null);
+    setFeedback(null);
+    if (fileInput.current) fileInput.current.value = "";
     playClick("section");
     showWord(0);
   }, [showWord]);
@@ -84,6 +93,24 @@ export function WatRunner({ title, words }: { title: string; words: string[] }) 
   };
 
   const progress = phase === "done" ? 100 : (index / total) * 100;
+
+  const submitUpload = () => {
+    if (!file) {
+      setFeedback({ ok: false, message: "Choose a PDF or photo of your written sheet first." });
+      return;
+    }
+    const data = new FormData();
+    data.set("file", file);
+    data.set("set", `set-${setId}`);
+    startTransition(async () => {
+      const result = await uploadWatSheet(data);
+      setFeedback(result);
+      if (result.ok) {
+        setFile(null);
+        if (fileInput.current) fileInput.current.value = "";
+      }
+    });
+  };
 
   return (
     <div className="rounded-2xl border border-ink/10 bg-white p-5 sm:p-6">
@@ -229,6 +256,54 @@ export function WatRunner({ title, words }: { title: string; words: string[] }) 
           </p>
         </div>
       </div>
+
+      {phase === "done" ? (
+        <div className="mt-5 rounded-2xl border border-ink/10 bg-bg-light p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-base font-bold text-ink">Upload your written sheet</h3>
+            <span className="rounded-full bg-[#2f9e5b]/10 px-3 py-1 text-xs font-semibold text-[#2f7a48]">
+              PDF or image
+            </span>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-ink/65">
+            Upload a soft copy of the sentences you wrote during this set — one PDF or one clear photo of the sheet.
+          </p>
+          <ul className="mt-2 space-y-1 text-xs leading-relaxed text-ink/55">
+            <li>· Photograph or scan the whole sheet; combine pages into a single PDF if you can.</li>
+            <li>· PDF, JPG, PNG or WebP, up to 10 MB. Write your name and set name on the sheet.</li>
+            <li>· The file is saved privately and copied to the Drive folder “wat uploaded” at the next sync.</li>
+          </ul>
+          <input
+            id="wat-file"
+            ref={fileInput}
+            type="file"
+            accept="application/pdf,image/*"
+            onChange={(e) => {
+              setFile(e.target.files?.[0] ?? null);
+              setFeedback(null);
+            }}
+            className="mt-3 block w-full text-sm text-ink/70 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-ink/85"
+          />
+          {file ? <p className="mt-2 text-xs text-ink/55">Selected: {file.name}</p> : null}
+          <button
+            type="button"
+            onClick={submitUpload}
+            disabled={pending}
+            className="mt-3 inline-flex h-10 items-center rounded-lg bg-crimson px-5 text-sm font-semibold text-white hover:bg-crimson-shape disabled:opacity-60"
+          >
+            {pending ? "Uploading…" : "Upload sheet"}
+          </button>
+          {feedback ? (
+            <p
+              className={`mt-3 rounded-lg px-3 py-2 text-sm ${
+                feedback.ok ? "bg-[#2f9e5b]/10 text-[#2f7a48]" : "bg-crimson/10 text-crimson"
+              }`}
+            >
+              {feedback.message}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

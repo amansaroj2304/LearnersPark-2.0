@@ -19,8 +19,9 @@ export default async function AdminDossierPage() {
         <SyncNowButton />
       </div>
       <p className="mt-3 max-w-2xl text-xs text-ink/45">
-        “Sync now” immediately copies pending PPDT sheets and drill submissions to Drive (ppdt uploaded and
-        DAILY DOSSIER SSB). An automatic sync also runs every hour.
+        “Sync now” immediately copies pending sheets to Drive — PPDT, SRT and WAT uploads go to ppdt uploaded,
+        srt uploaded and wat uploaded, and drill submissions to DAILY DOSSIER SSB. An automatic sync also runs every
+        hour.
       </p>
 
       {!data.ok ? (
