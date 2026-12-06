@@ -7,6 +7,7 @@ import {
   getAssignmentsForStudent,
   getStudentSessions,
   getStudentEvaluations,
+  isUpcomingSession,
 } from "@/lib/mentorship/queries";
 import {
   Empty,
@@ -42,7 +43,7 @@ export default async function StudentDashboard() {
   const completion = assignments.length ? (completed / assignments.length) * 100 : 0;
 
   const upcoming = sessions
-    .filter((row) => row.session && row.session.status === "scheduled")
+    .filter((row) => isUpcomingSession(row.session))
     .sort((a, b) => (a.session!.starts_at > b.session!.starts_at ? 1 : -1));
 
   const nextDue = assignments

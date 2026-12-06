@@ -23,8 +23,9 @@ export default async function MentorDashboard({
       .from("sessions")
       .select("id,title,session_type,starts_at,status")
       .eq("mentor_id", mentor.profile.id)
-      .in("status", ["scheduled", "completed"])
-      .order("starts_at", { ascending: false })
+      .eq("status", "scheduled")
+      .gte("ends_at", new Date().toISOString())
+      .order("starts_at", { ascending: true })
       .limit(6),
   ]);
 
@@ -51,7 +52,11 @@ export default async function MentorDashboard({
       <div className="grid gap-4 sm:grid-cols-3">
         <StatTile label="Active mentees" value={students.length} hint={`Capacity ${mentor.profile.capacity}`} />
         <StatTile label="Awaiting feedback" value={pending.length} hint="Latest submissions" />
-        <StatTile label="Sessions this week" value={(sessions ?? []).length} hint="Scheduled and recent" />
+        <StatTile
+          label="Upcoming sessions"
+          value={(sessions ?? []).length}
+          hint={sessions?.length ? formatDateTime(sessions[0].starts_at) : "Nothing scheduled"}
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

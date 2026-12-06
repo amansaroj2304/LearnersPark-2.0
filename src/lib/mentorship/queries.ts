@@ -317,3 +317,11 @@ export async function getEvaluationQueue(mentorId: string) {
     evaluations: { id: string } | { id: string }[] | null;
   }[]).map((row) => ({ ...row, evaluations: toArray(row.evaluations) }));
 }
+
+/** True when a scheduled session has not finished yet (compared against server time). */
+export function isUpcomingSession(
+  session: { status: string; starts_at: string; ends_at?: string | null } | null | undefined,
+) {
+  if (!session || session.status !== "scheduled") return false;
+  return new Date(session.ends_at ?? session.starts_at).getTime() >= Date.now();
+}

@@ -106,16 +106,32 @@ export function titleCase(value: string) {
     .join(" ");
 }
 
+const IST_TIME_ZONE = "Asia/Kolkata";
+
 export function formatDate(value: string | null | undefined) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(value));
+  return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: IST_TIME_ZONE }).format(
+    new Date(value),
+  );
 }
 
 export function formatDateTime(value: string | null | undefined) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(
-    new Date(value),
-  );
+  return new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: IST_TIME_ZONE,
+  }).format(new Date(value));
+}
+
+/**
+ * Convert a `datetime-local` field value (typed as IST by mentors and students)
+ * into a UTC ISO string. Without the offset the server would treat "18:00"
+ * as UTC and every session would show up 5.5 hours late.
+ */
+export function istInputToIso(value: string) {
+  const withSeconds = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) ? `${value}:00` : value;
+  return new Date(`${withSeconds}+05:30`).toISOString();
 }
 
 export function formatInr(paise: number) {

@@ -101,10 +101,10 @@ export default async function MentorSessionsPage({
               </select>
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Starts">
+              <Field label="Starts (IST)">
                 <input name="startsAt" type="datetime-local" className={inputClass} required />
               </Field>
-              <Field label="Ends">
+              <Field label="Ends (IST)">
                 <input name="endsAt" type="datetime-local" className={inputClass} required />
               </Field>
             </div>

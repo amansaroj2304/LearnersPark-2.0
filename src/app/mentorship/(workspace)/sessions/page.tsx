@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireStudent } from "@/lib/mentorship/access";
-import { getStudentSessions } from "@/lib/mentorship/queries";
+import { getStudentSessions, isUpcomingSession } from "@/lib/mentorship/queries";
 import { requestSession } from "@/lib/mentorship/actions/student";
 import {
   Empty,
@@ -35,7 +35,7 @@ export default async function StudentSessionsPage({
     .order("created_at", { ascending: false })
     .limit(10);
 
-  const upcoming = rows.filter((row) => row.session && row.session.status === "scheduled");
+  const upcoming = rows.filter((row) => isUpcomingSession(row.session));
   const past = rows.filter((row) => !row.session || row.session.status !== "scheduled");
 
   return (
@@ -126,7 +126,7 @@ export default async function StudentSessionsPage({
                 <Field label="Topic">
                   <textarea name="topic" rows={3} required minLength={3} className={textareaClass} placeholder="e.g. Review my TAT stories before the next set" />
                 </Field>
-                <Field label="Preferred date and time">
+                <Field label="Preferred date and time (IST)">
                   <input type="datetime-local" name="preferredAt" className={inputClass} />
                 </Field>
                 <button type="submit" className={`${submitClass} w-full`}>
