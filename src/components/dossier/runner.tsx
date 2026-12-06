@@ -59,12 +59,15 @@ export function DossierRunner({
   const [message, setMessage] = useState<string | null>(null);
   const [skippedNote, setSkippedNote] = useState<string | null>(null);
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Bumped on every phase/word change so the countdown effect always restarts.
+  const [phaseNonce, setPhaseNonce] = useState(0);
   // Wall-clock deadline for the running phase, so a throttled or background tab
   // cannot stretch the countdown.
   const endsAt = useRef(0);
   const beginPhase = useCallback((seconds: number) => {
     endsAt.current = Date.now() + seconds * 1000;
     setLeft(seconds);
+    setPhaseNonce((n) => n + 1);
   }, []);
   // One clear cue at the moment the TAT picture is withdrawn (30 s in).
   const withdrew = useRef(false);
@@ -86,7 +89,7 @@ export function DossierRunner({
   }, [stage, left, tatWithdrawAt]);
 
   // Values live in localStorage, so they are read after mount to keep SSR output stable.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+   
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setStudent(loadStudent());
@@ -95,9 +98,11 @@ export function DossierRunner({
       if (raw) {
         const p = JSON.parse(raw) as Saved;
         if (p.wat?.length === day.wat.length && p.srt?.length === day.srt.length) {
-          // eslint-disable-next-line react-hooks/set-state-in-effect
+           
           setSaved(p);
-          setStage(p.status === "SUBMITTED" ? "submitted" : p.stage === "intro" ? "intro" : p.stage);
+          // A running phase cannot be restored with its clock, so always land on
+          // the intro screen; "Resume" then restarts the saved section cleanly.
+          setStage(p.status === "SUBMITTED" ? "submitted" : "intro");
         }
       }
     } catch {
@@ -178,7 +183,7 @@ export function DossierRunner({
       if (tick.current) clearInterval(tick.current);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [running]);
+  }, [running, phaseNonce]);
 
   // Move on as soon as the running phase's clock reaches zero.
   useEffect(() => {
@@ -353,13 +358,28 @@ export function DossierRunner({
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => startSection(saved && saved.stage !== "intro" && saved.stage !== "review" ? (saved.stage as Stage) : "tat")}
+              onClick={() => {
+                if (saved?.stage === "review") {
+                  setRunning(false);
+                  setStage("review");
+                } else {
+                  startSection(saved && saved.stage !== "intro" ? (saved.stage as Stage) : "tat");
+                }
+              }}
               className="h-10 rounded-lg bg-crimson px-5 text-sm font-semibold text-white hover:bg-crimson-shape"
             >
-              {saved && saved.stage !== "intro" ? "Resume" : "Start Day " + day.day}
+              {saved?.stage === "review" ? "Continue to upload" : saved && saved.stage !== "intro" ? "Resume" : "Start Day " + day.day}
             </button>
             {saved && saved.stage !== "intro" ? (
-              <button type="button" onClick={() => startSection("tat")} className="h-10 rounded-lg border border-ink/15 px-4 text-sm font-semibold text-ink hover:bg-ink/5">
+              <button
+                type="button"
+                onClick={() => {
+                  window.localStorage.removeItem(key);
+                  setSaved(null);
+                  setStage("intro");
+                }}
+                className="h-10 rounded-lg border border-ink/15 px-4 text-sm font-semibold text-ink hover:bg-ink/5"
+              >
                 Start over
               </button>
             ) : null}

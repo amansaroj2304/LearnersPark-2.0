@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getMentorContext } from "@/lib/mentorship/access";
+import { getMentorContext, mentorHasStudent } from "@/lib/mentorship/access";
 import { notify } from "@/lib/mentorship/notify";
+import { formatDateTime, istInputToIso } from "@/lib/mentorship/constants";
 
 function back(path: string, error: string): never {
   redirect(`${path}?error=${encodeURIComponent(error)}`);
@@ -127,6 +128,8 @@ export async function evaluateSubmission(formData: FormData) {
     .eq("id", submissionId)
     .maybeSingle();
   if (!submission) back("/mentor/evaluations", "Submission not found or not assigned to you.");
+  if (!(await mentorHasStudent(mentor.profile.id, submission.student_id)))
+    back("/mentor/evaluations", "Submission not found or not assigned to you.");
 
   const { data: criteria } = await supabase
     .from("evaluation_criteria")
@@ -211,7 +214,7 @@ export async function createSession(formData: FormData) {
 
   if (title.length < 3) back("/mentor/sessions", "Give the session a title.");
   if (!startsAt || !endsAt) back("/mentor/sessions", "Choose a start and end time.");
-  if (new Date(endsAt) <= new Date(startsAt)) back("/mentor/sessions", "The end time must be after the start.");
+  if (istInputToIso(endsAt) <= istInputToIso(startsAt)) back("/mentor/sessions", "The end time must be after the start.");
   if (studentIds.length === 0) back("/mentor/sessions", "Select at least one student.");
   if (meetingLink && !/^https?:\/\//i.test(meetingLink))
     back("/mentor/sessions", "Meeting links must start with http:// or https://.");
@@ -223,8 +226,8 @@ export async function createSession(formData: FormData) {
       mentor_id: mentor.profile.id,
       title,
       session_type: type,
-      starts_at: new Date(startsAt).toISOString(),
-      ends_at: new Date(endsAt).toISOString(),
+      starts_at: istInputToIso(startsAt),
+      ends_at: istInputToIso(endsAt),
       meeting_link: meetingLink || null,
       status: "scheduled",
       created_by: mentor.userId,
@@ -247,7 +250,7 @@ export async function createSession(formData: FormData) {
       userId: student.user_id,
       kind: "session" as const,
       title: "Session scheduled",
-      body: `${title} — ${new Date(startsAt).toLocaleString("en-IN")}`,
+      body: `${title} — ${formatDateTime(istInputToIso(startsAt))} IST`,
       href: "/mentorship/sessions",
     })),
   );

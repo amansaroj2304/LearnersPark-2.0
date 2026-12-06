@@ -46,7 +46,7 @@ export function DossierDashboard({ days }: { days: DayMeta[] }) {
         /* ignore */
       }
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setState(next);
   }, [days]);
 

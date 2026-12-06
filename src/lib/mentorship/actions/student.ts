@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getServiceClient } from "@/lib/supabase/service";
 import { getStudentContext } from "@/lib/mentorship/access";
 import { notify } from "@/lib/mentorship/notify";
+import { istInputToIso } from "@/lib/mentorship/constants";
 
 const MAX_FILES = 5;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -228,7 +229,7 @@ export async function requestSession(formData: FormData) {
     student_id: context.student.id,
     mentor_id: context.mentor.mentorId,
     topic,
-    preferred_at: preferred ? new Date(preferred).toISOString() : null,
+    preferred_at: preferred ? istInputToIso(preferred) : null,
     status: "pending",
   });
   if (error) back("/mentorship/sessions", "Request could not be sent.");

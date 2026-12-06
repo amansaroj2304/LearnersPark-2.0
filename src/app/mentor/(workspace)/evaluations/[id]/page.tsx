@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireMentor } from "@/lib/mentorship/access";
+import { mentorHasStudent, requireMentor } from "@/lib/mentorship/access";
 import { createClient } from "@/lib/supabase/server";
 import { getServiceClient } from "@/lib/supabase/service";
 import { EvaluateForm } from "@/components/mentorship/evaluate-form";
@@ -19,7 +19,7 @@ export default async function EvaluatePage({
 }) {
   const { id } = await params;
   const { error, saved } = await searchParams;
-  await requireMentor();
+  const mentor = await requireMentor();
   const supabase = await createClient();
 
   const { data: submission } = await supabase
@@ -35,6 +35,8 @@ export default async function EvaluatePage({
     .maybeSingle();
 
   if (!submission) notFound();
+  const studentRef = Array.isArray(submission.student) ? submission.student[0] : submission.student;
+  if (!studentRef || !(await mentorHasStudent(mentor.profile.id, studentRef.id))) notFound();
 
   const { data: criteria } = await supabase
     .from("evaluation_criteria")
