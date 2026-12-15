@@ -33,11 +33,15 @@ export function TestRunner({
   const [startedSections, setStartedSections] = useState<Record<number, boolean>>({});
   const [secondsLeft, setSecondsLeft] = useState(totalSeconds);
   const [showSubmit, setShowSubmit] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const secondsRef = useRef(secondsLeft);
   const answersRef = useRef(answers);
   const savedRef = useRef(false);
   const startedAtRef = useRef<number | null>(null);
+  // Wall-clock deadline for the whole paper; pause time is added back.
+  const deadlineRef = useRef<number | null>(null);
+  const pausedAtRef = useRef<number | null>(null);
   const alreadyAttemptedRef = useRef(false);
   const [alreadyAttempted, setAlreadyAttempted] = useState(false);
 
@@ -83,20 +87,32 @@ export function TestRunner({
 
   useEffect(() => {
     if (stage !== "test" || showBrief) return;
-    const id = setInterval(() => {
-      const nextValue = secondsRef.current - 1;
-      if (nextValue <= 0) {
-        clearInterval(id);
-        setSecondsLeft(0);
+    if (paused) {
+      if (pausedAtRef.current === null) pausedAtRef.current = Date.now();
+      return;
+    }
+    if (pausedAtRef.current !== null) {
+      if (deadlineRef.current !== null) {
+        deadlineRef.current += Date.now() - pausedAtRef.current;
+      }
+      pausedAtRef.current = null;
+    }
+    const tick = () => {
+      const left = Math.max(
+        0,
+        Math.ceil(((deadlineRef.current ?? Date.now()) - Date.now()) / 1000),
+      );
+      secondsRef.current = left;
+      setSecondsLeft(left);
+      if (left <= 0) {
         persistResult();
         setStage("analysis");
-        return;
       }
-      secondsRef.current = nextValue;
-      setSecondsLeft(nextValue);
-    }, 1000);
+    };
+    tick();
+    const id = setInterval(tick, 250);
     return () => clearInterval(id);
-  }, [stage, showBrief, persistResult]);
+  }, [stage, showBrief, paused, persistResult]);
 
   const goTo = useCallback((index: number) => {
     setCurrent(index);
@@ -143,7 +159,10 @@ export function TestRunner({
     setCurrent(0);
     setSecondsLeft(totalSeconds);
     setShowSubmit(false);
+    setPaused(false);
     setSaveError(null);
+    deadlineRef.current = null;
+    pausedAtRef.current = null;
     answersRef.current = {};
     savedRef.current = false;
     startedAtRef.current = null;
@@ -193,6 +212,9 @@ export function TestRunner({
         onBack={() => router.push("/csss")}
         onBegin={() => {
           startedAtRef.current = Date.now();
+          deadlineRef.current = Date.now() + totalSeconds * 1000;
+          pausedAtRef.current = null;
+          setPaused(false);
           setStage("test");
         }}
       />
@@ -247,6 +269,9 @@ export function TestRunner({
         onClearResponse={handleClearResponse}
         onSaveAndNext={advanceOrFinish}
         onSubmit={() => setShowSubmit(true)}
+        paused={paused}
+        onPauseChange={setPaused}
+        modalOpen={showSubmit}
       />
 
       {showSubmit && (

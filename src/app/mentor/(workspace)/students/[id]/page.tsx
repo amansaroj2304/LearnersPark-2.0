@@ -98,7 +98,7 @@ export default async function MentorStudentDetail({
           <Panel title="Private mentor notes" description="Only you and programme administrators can read these.">
             <form action={addMentorNote} className="space-y-2">
               <input type="hidden" name="studentId" value={id} />
-              <textarea name="note" rows={3} className={textareaClass} placeholder="Observation, pattern noticed, follow-up plan…" required />
+              <textarea name="note" rows={3} className={textareaClass} placeholder="Observation, pattern noticed, follow-up plan…" required minLength={10} />
               <div className="flex justify-end">
                 <button type="submit" className={submitClass}>Save note</button>
               </div>
@@ -168,7 +168,7 @@ export default async function MentorStudentDetail({
             </div>
             <form action={mentorReply} className="mt-3 flex gap-2">
               <input type="hidden" name="studentId" value={id} />
-              <input name="body" className={inputClass} placeholder="Write a message…" required />
+              <input name="body" className={inputClass} placeholder="Write a message…" required minLength={2} />
               <button type="submit" className={submitClass}>Send</button>
             </form>
           </Panel>

@@ -90,7 +90,7 @@ export default async function MentorSessionsPage({
         <Panel title="Schedule a session">
           <form action={createSession} className="space-y-3">
             <Field label="Title">
-              <input name="title" className={inputClass} placeholder="GD practice — current affairs" required />
+              <input name="title" className={inputClass} placeholder="GD practice — current affairs" required minLength={3} />
             </Field>
             <Field label="Type">
               <select name="type" className={inputClass} defaultValue="one_to_one">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { LoginButton } from "@/components/auth/login-button";
 
@@ -12,6 +12,20 @@ export function GetStartedDialog({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  // Move focus into the dialog when it opens and hand it back to the trigger
+  // when it closes, so keyboard users are never stranded behind the overlay.
+  useEffect(() => {
+    if (!open) return;
+    const trigger = triggerRef.current;
+    const target = panelRef.current?.querySelector<HTMLElement>(
+      "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])",
+    );
+    target?.focus();
+    return () => trigger?.focus();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -29,7 +43,7 @@ export function GetStartedDialog({
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={className}>
+      <button ref={triggerRef} type="button" onClick={() => setOpen(true)} className={className}>
         {children}
       </button>
 
@@ -46,7 +60,7 @@ export function GetStartedDialog({
             onClick={() => setOpen(false)}
             className="absolute inset-0 bg-ink/45 backdrop-blur-sm"
           />
-          <div className="relative w-full max-w-[420px] rounded-2xl border border-ink/10 bg-white p-7 shadow-[0_30px_80px_-30px_rgba(6,21,13,0.6)] sm:p-8">
+          <div ref={panelRef} className="relative w-full max-w-[420px] rounded-2xl border border-ink/10 bg-white p-7 shadow-[0_30px_80px_-30px_rgba(6,21,13,0.6)] sm:p-8">
             <button
               type="button"
               aria-label="Close"

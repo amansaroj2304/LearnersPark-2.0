@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronRight,
   FileText,
+  ListChecks,
   Maximize,
   Pause,
   Play,
@@ -49,35 +50,58 @@ function estimateSpeechMs(cue: string) {
 function QuestionCountdown({
   delayMs,
   seconds,
+  paused,
   onExpire,
 }: {
   delayMs: number;
   seconds: number;
+  paused: boolean;
   onExpire: () => void;
 }) {
   const [remaining, setRemaining] = useState(seconds);
   const [active, setActive] = useState(delayMs === 0);
   const onExpireRef = useRef(onExpire);
+  const endsAt = useRef(0);
+  const pauseStartedAt = useRef<number | null>(null);
+  const fired = useRef(false);
 
   useEffect(() => {
     onExpireRef.current = onExpire;
   }, [onExpire]);
 
   useEffect(() => {
+    // Initial state already covers delayMs === 0; only schedule the delay.
     if (delayMs === 0) return;
     const id = setTimeout(() => setActive(true), delayMs);
     return () => clearTimeout(id);
   }, [delayMs]);
 
+  // Wall-clock deadline instead of a chain of timeouts, so a throttled tab
+  // cannot stretch the question. Pausing shifts the deadline forward.
   useEffect(() => {
     if (!active) return;
-    if (remaining <= 0) {
-      onExpireRef.current();
+    if (paused) {
+      if (pauseStartedAt.current === null) pauseStartedAt.current = Date.now();
       return;
     }
-    const id = setTimeout(() => setRemaining((value) => value - 1), 1000);
-    return () => clearTimeout(id);
-  }, [active, remaining]);
+    if (pauseStartedAt.current !== null) {
+      endsAt.current += Date.now() - pauseStartedAt.current;
+      pauseStartedAt.current = null;
+    } else if (endsAt.current === 0) {
+      endsAt.current = Date.now() + seconds * 1000;
+    }
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((endsAt.current - Date.now()) / 1000));
+      setRemaining(left);
+      if (left <= 0 && !fired.current) {
+        fired.current = true;
+        onExpireRef.current();
+      }
+    };
+    tick();
+    const id = setInterval(tick, 250);
+    return () => clearInterval(id);
+  }, [active, paused, seconds]);
 
   return (
     <span
@@ -159,6 +183,9 @@ export function TestScreen({
   onClearResponse,
   onSaveAndNext,
   onSubmit,
+  paused,
+  onPauseChange,
+  modalOpen,
 }: {
   title: string;
   questions: (CsssQuestion | null)[];
@@ -175,10 +202,13 @@ export function TestScreen({
   onClearResponse: () => void;
   onSaveAndNext: () => void;
   onSubmit: () => void;
+  paused: boolean;
+  onPauseChange: (paused: boolean) => void;
+  modalOpen: boolean;
 }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [openSection, setOpenSection] = useState(0);
+  const [mobilePalette, setMobilePalette] = useState(false);
 
   const time = splitTime(secondsLeft);
   const question = questions[current];
@@ -189,7 +219,7 @@ export function TestScreen({
   const state: PaletteState = { current, answers, marked, visited };
   const counts = countStatuses(questions.length, state);
   const selected = answers[current];
-  const locked = true;
+  const locked = false;
 
   const handleNavigate = (questionIndex: number) => {
     onNavigate(questionIndex);
@@ -225,17 +255,17 @@ export function TestScreen({
           {title}
         </span>
 
-        <div className="mx-auto flex items-center gap-2.5">
-          <span className="text-sm font-semibold text-ink sm:text-base">
+        <div className="mx-auto flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+          <span className="hidden text-sm font-semibold text-ink sm:inline sm:text-base">
             Time Left
           </span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5">
             {[time.h, time.m, time.s].map((part, index) => (
-              <span key={index} className="flex items-center gap-1.5">
-                <span className="flex h-9 min-w-9 items-center justify-center rounded-md bg-ink/85 px-2 text-base font-bold text-white tabular-nums">
+              <span key={index} className="flex items-center gap-1 sm:gap-1.5">
+                <span className="flex h-8 min-w-8 items-center justify-center rounded-md bg-ink/85 px-1.5 text-sm font-bold text-white tabular-nums sm:h-9 sm:min-w-9 sm:px-2 sm:text-base">
                   {part}
                 </span>
-                {index < 2 && <span className="text-base font-bold text-ink/70">:</span>}
+                {index < 2 && <span className="text-sm font-bold text-ink/70 sm:text-base">:</span>}
               </span>
             ))}
           </div>
@@ -252,11 +282,20 @@ export function TestScreen({
           </button>
           <button
             type="button"
-            onClick={() => setPaused(true)}
-            className="flex h-10 items-center gap-2 rounded-lg border border-ink/15 px-4 text-sm font-medium text-ink transition-colors hover:bg-ink/5"
+            onClick={() => setMobilePalette(true)}
+            aria-label="Question palette"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-ink/15 text-ink md:hidden"
+          >
+            <ListChecks className="h-4 w-4" strokeWidth={2.2} />
+          </button>
+          <button
+            type="button"
+            onClick={() => onPauseChange(true)}
+            aria-label="Pause test"
+            className="flex h-9 items-center gap-1.5 rounded-lg border border-ink/15 px-2 text-sm font-medium text-ink transition-colors hover:bg-ink/5 sm:h-10 sm:px-4"
           >
             <Pause className="h-4 w-4" strokeWidth={2.2} />
-            Pause
+            <span className="hidden sm:inline">Pause</span>
           </button>
         </div>
       </header>
@@ -300,6 +339,7 @@ export function TestScreen({
                           : 0
                     }
                     seconds={section.secondsPerQuestion}
+                    paused={paused || modalOpen}
                     onExpire={handleSaveAndNext}
                   />
                 </div>
@@ -307,15 +347,19 @@ export function TestScreen({
                   View in
                   <select
                     defaultValue="English"
-                    className="h-9 rounded-md border border-ink/15 bg-bg-light px-3 text-sm font-medium text-ink focus:border-ink/30 focus:outline-none"
+                    disabled
+                    title="Hindi version coming soon"
+                    className="h-9 rounded-md border border-ink/15 bg-bg-light px-3 text-sm font-medium text-ink/60"
                   >
                     <option>English</option>
-                    <option>Hindi</option>
+                    <option>Hindi (soon)</option>
                   </select>
                 </label>
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 text-sm font-semibold text-crimson transition-opacity hover:opacity-75"
+                  disabled
+                  title="Question reporting is coming soon"
+                  className="flex items-center gap-1.5 text-sm font-semibold text-ink/35"
                 >
                   <AlertTriangle className="h-4 w-4" strokeWidth={2.4} />
                   Report
@@ -400,30 +444,30 @@ export function TestScreen({
             </div>
           </div>
 
-          <div className="flex h-[68px] shrink-0 items-center justify-between gap-3 border-t border-ink/10 px-4 sm:px-6">
-            <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-t border-ink/10 px-2 py-2 sm:px-6">
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
               <button
                 type="button"
                 onClick={handleMarkForReviewNext}
                 disabled={locked}
-                className="h-11 rounded-lg bg-bg-light-2 px-5 text-sm font-semibold text-ink transition-colors hover:bg-bg-light-2/70 disabled:pointer-events-none disabled:opacity-50"
+                className="min-h-10 rounded-lg bg-bg-light-2 px-2.5 py-1.5 text-xs leading-tight font-semibold text-ink transition-colors hover:bg-bg-light-2/70 disabled:pointer-events-none disabled:opacity-50 sm:min-h-11 sm:px-5 sm:text-sm"
               >
-                Mark for Review &amp; Next
+                Mark for Review <span className="hidden sm:inline">&amp; Next</span>
               </button>
               <button
                 type="button"
                 onClick={onClearResponse}
                 disabled={selected === undefined}
-                className="h-11 rounded-lg bg-bg-light-2 px-5 text-sm font-semibold text-ink transition-colors hover:bg-bg-light-2/70 disabled:pointer-events-none disabled:opacity-50"
+                className="min-h-10 rounded-lg bg-bg-light-2 px-2.5 py-1.5 text-xs leading-tight font-semibold text-ink transition-colors hover:bg-bg-light-2/70 disabled:pointer-events-none disabled:opacity-50 sm:min-h-11 sm:px-5 sm:text-sm"
               >
-                Clear Response
+                Clear
               </button>
             </div>
             <button
               type="button"
               onClick={handleSaveAndNext}
               disabled={locked}
-              className="h-11 rounded-lg bg-crimson px-7 text-sm font-semibold text-white transition-colors hover:bg-crimson-shape disabled:pointer-events-none disabled:opacity-50"
+              className="min-h-10 shrink-0 rounded-lg bg-crimson px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-crimson-shape disabled:pointer-events-none disabled:opacity-50 sm:min-h-11 sm:px-7 sm:text-sm"
             >
               Save &amp; Next
             </button>
@@ -514,13 +558,17 @@ export function TestScreen({
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
-                    className="h-9 rounded-md border border-ink/15 bg-white text-xs font-medium text-ink transition-colors hover:bg-ink/5"
+                    disabled
+                    title="Question paper view is coming soon"
+                    className="h-9 rounded-md border border-ink/15 bg-white text-xs font-medium text-ink/45"
                   >
                     Question Paper
                   </button>
                   <button
                     type="button"
-                    className="h-9 rounded-md border border-ink/15 bg-white text-xs font-medium text-ink transition-colors hover:bg-ink/5"
+                    disabled
+                    title="Instructions are shown before the test starts"
+                    className="h-9 rounded-md border border-ink/15 bg-white text-xs font-medium text-ink/45"
                   >
                     Instructions
                   </button>
@@ -538,12 +586,67 @@ export function TestScreen({
         </aside>
       </div>
 
+      {mobilePalette && (
+        <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Question palette">
+          <button
+            type="button"
+            aria-label="Close palette"
+            onClick={() => setMobilePalette(false)}
+            className="absolute inset-0 bg-ink/50"
+          />
+          <div className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-ink/10 px-4 py-3">
+              <h2 className="text-base font-bold text-ink">Question palette</h2>
+              <button
+                type="button"
+                onClick={() => setMobilePalette(false)}
+                aria-label="Close"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-ink/60 hover:bg-ink/5"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-4 py-4">
+              <PaletteLegend counts={counts} />
+              <div className="mt-4 flex flex-col gap-3">
+                {csssSections.map((item, index) => (
+                  <div key={item.code} className="flex flex-col gap-2">
+                    <p className="text-xs font-bold tracking-wide text-ink/60 uppercase">{item.name}</p>
+                    <PaletteGrid
+                      start={csssSectionStarts[index]}
+                      count={item.questionCount}
+                      state={state}
+                      onSelect={(questionIndex) => {
+                        handleNavigate(questionIndex);
+                        setMobilePalette(false);
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="border-t border-ink/10 p-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobilePalette(false);
+                  onSubmit();
+                }}
+                className="h-11 w-full rounded-lg bg-crimson text-sm font-semibold text-white"
+              >
+                Submit Test
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {paused && (
         <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-ink/80 backdrop-blur-sm">
           <p className="text-2xl font-bold text-bg-light">Test Paused</p>
           <button
             type="button"
-            onClick={() => setPaused(false)}
+            onClick={() => onPauseChange(false)}
             className="flex h-12 items-center gap-2 rounded-lg bg-bg-light px-7 text-sm font-semibold text-ink transition-colors hover:bg-white"
           >
             <Play className="h-4 w-4" strokeWidth={2.4} />

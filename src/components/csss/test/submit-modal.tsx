@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 export type SubmitSummary = {
   questions: number;
   answered: number;
@@ -17,6 +19,33 @@ export function SubmitModal({
   onClose: () => void;
   onSubmit: () => void;
 }) {
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    submitRef.current?.focus();
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusable = dialogRef.current.querySelectorAll<HTMLElement>("button:not([disabled])");
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   const columns = [
     { key: "label", label: "Section" },
     { key: "questions", label: "No. of questions" },
@@ -37,7 +66,13 @@ export function SubmitModal({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/55 px-4">
-      <div className="w-full max-w-[780px] overflow-hidden rounded-lg bg-white shadow-2xl">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Submit your test"
+        className="w-full max-w-[780px] overflow-hidden rounded-lg bg-white shadow-2xl"
+      >
         <p className="border-b border-ink/10 py-4 text-center text-sm font-semibold text-ink">
           Submit your test
         </p>
@@ -80,6 +115,7 @@ export function SubmitModal({
             Close
           </button>
           <button
+            ref={submitRef}
             type="button"
             onClick={onSubmit}
             className="h-11 rounded-lg bg-crimson px-6 text-sm font-semibold text-white transition-colors hover:bg-crimson-shape"
