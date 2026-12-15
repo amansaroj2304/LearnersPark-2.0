@@ -117,7 +117,7 @@ export default async function AdminEvaluationsPage({
                         <summary className="cursor-pointer text-xs font-bold text-crimson">Request correction</summary>
                         <form action={requestCorrection} className="mt-2 w-60 space-y-1.5 rounded-xl border border-ink/10 bg-[#f7f8f1] p-3">
                           <input type="hidden" name="submissionId" value={submission.id} />
-                          <textarea name="message" rows={3} className="w-full rounded-lg border border-ink/15 bg-white px-2 py-1.5 text-xs" placeholder="What should the mentor revisit?" />
+                          <textarea name="message" rows={3} className="w-full rounded-lg border border-ink/15 bg-white px-2 py-1.5 text-xs" placeholder="What should the mentor revisit?" minLength={10} />
                           <button className="h-8 w-full rounded-lg bg-crimson text-xs font-bold text-white">Notify mentor</button>
                         </form>
                       </details>

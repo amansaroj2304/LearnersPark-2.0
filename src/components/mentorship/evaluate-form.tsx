@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { useFormStatus } from "react-dom";
 import { evaluateSubmission } from "@/lib/mentorship/actions/mentor";
 import { ASSESSMENTS, ASSESSMENT_LABEL, SCORE_LABELS, type AssessmentKey } from "@/lib/mentorship/constants";
 import { Field, InternalMetricNote, inputClass, submitClass, textareaClass } from "@/components/mentorship/ui";
@@ -18,6 +19,15 @@ type Existing = {
   scores: Record<string, { score: number; remarks: string | null }>;
 };
 
+function PublishButton({ label }: { label: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={pending} className={`${submitClass} disabled:opacity-60`}>
+      {pending ? "Saving…" : label}
+    </button>
+  );
+}
+
 export function EvaluateForm({
   submissionId,
   defaultCategory,
@@ -30,10 +40,22 @@ export function EvaluateForm({
   existing: Existing | null;
 }) {
   const [category, setCategory] = useState<AssessmentKey>(defaultCategory);
+  const [localError, setLocalError] = useState<string | null>(null);
   const visible = criteria.filter((criterion) => criterion.category === category);
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
+    const missing = visible.some((criterion) => !form.querySelector(`input[name="score-${criterion.id}"]:checked`));
+    if (missing) {
+      event.preventDefault();
+      setLocalError("Give every visible criterion a score before publishing.");
+      return;
+    }
+    setLocalError(null);
+  }
+
   return (
-    <form action={evaluateSubmission} className="space-y-6">
+    <form action={evaluateSubmission} onSubmit={handleSubmit} className="space-y-6">
       <input type="hidden" name="submissionId" value={submissionId} />
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -146,10 +168,13 @@ export function EvaluateForm({
         Allow the candidate to submit a revised version
       </label>
 
+      {localError && (
+        <p role="alert" className="rounded-lg bg-crimson/8 px-3 py-2 text-sm font-semibold text-crimson">
+          {localError}
+        </p>
+      )}
       <div className="flex justify-end">
-        <button type="submit" className={submitClass}>
-          {existing ? "Update evaluation" : "Publish evaluation"}
-        </button>
+        <PublishButton label={existing ? "Update evaluation" : "Publish evaluation"} />
       </div>
     </form>
   );

@@ -39,6 +39,31 @@ export function PpdtRunner({
   // Wall-clock deadline for the current timed phase.
   const endsAt = useRef(0);
 
+  // Draft survives a reload (or an accidental tab close) per set.
+  const draftKey = setSlug ? `lp:ppdt:story:${setSlug}` : null;
+  useEffect(() => {
+    if (!draftKey) return;
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem(draftKey);
+    } catch {
+      /* storage unavailable (private mode) — drafts just won't persist */
+    }
+    if (!saved) return;
+    // Deferred a tick so the restore never triggers a cascading render.
+    const id = setTimeout(() => setStory(saved), 0);
+    return () => clearTimeout(id);
+  }, [draftKey]);
+  useEffect(() => {
+    if (!draftKey) return;
+    try {
+      if (story) window.localStorage.setItem(draftKey, story);
+      else window.localStorage.removeItem(draftKey);
+    } catch {
+      /* ignore quota/security errors */
+    }
+  }, [draftKey, story]);
+
   const endWriting = useCallback(() => {
     phaseRef.current = "done";
     setPhase("done");

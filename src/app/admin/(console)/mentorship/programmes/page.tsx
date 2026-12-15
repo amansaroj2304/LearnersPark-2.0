@@ -122,7 +122,7 @@ export default async function AdminProgrammesPage({
               <h2 className="text-sm font-bold text-ink">Publish announcement</h2>
               <form action={createAnnouncement} className="mt-3 space-y-2">
                 <input name="title" className={inputClass} placeholder="Title" required />
-                <textarea name="body" rows={3} className={textareaClass} placeholder="Message to students" required />
+                <textarea name="body" rows={3} className={textareaClass} placeholder="Message to students" required minLength={10} />
                 <select name="programId" className={inputClass}>
                   <option value="">All students</option>
                   {rows.map((program) => (

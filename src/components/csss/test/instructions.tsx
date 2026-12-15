@@ -82,11 +82,15 @@ export function Instructions({
                 Choose your default language:
                 <select
                   defaultValue="English"
+                  aria-describedby="language-note"
                   className="h-9 rounded-md border border-ink/15 bg-bg-light px-3 text-sm font-medium text-ink focus:border-ink/30 focus:outline-none"
                 >
                   <option>English</option>
-                  <option>Hindi</option>
+                  <option disabled>Hindi (soon)</option>
                 </select>
+                <span id="language-note" className="text-xs font-normal text-ink/45">
+                  Papers are currently offered in English only.
+                </span>
               </label>
 
               <div>

@@ -49,6 +49,44 @@ export function ExamRunner({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  // Refs mirror the latest state for the single timer/keyboard listeners, so a
+  // throttled tab can catch up from wall-clock time and the key handler never
+  // needs to be re-registered on every render.
+  const idxRef = useRef(idx);
+  const remainingRef = useRef(remaining);
+  const spentRef = useRef(spent);
+  const lockedRef = useRef(locked);
+  const questionsRef = useRef(questions);
+  const confirmOpenRef = useRef(confirmOpen);
+  const paletteOpenRef = useRef(paletteOpen);
+  const allowBackRef = useRef(allowBackNav);
+  const autoTried = useRef(false);
+
+  useEffect(() => {
+    idxRef.current = idx;
+  }, [idx]);
+  useEffect(() => {
+    remainingRef.current = remaining;
+  }, [remaining]);
+  useEffect(() => {
+    spentRef.current = spent;
+  }, [spent]);
+  useEffect(() => {
+    lockedRef.current = locked;
+  }, [locked]);
+  useEffect(() => {
+    questionsRef.current = questions;
+  }, [questions]);
+  useEffect(() => {
+    confirmOpenRef.current = confirmOpen;
+  }, [confirmOpen]);
+  useEffect(() => {
+    paletteOpenRef.current = paletteOpen;
+  }, [paletteOpen]);
+  useEffect(() => {
+    allowBackRef.current = allowBackNav;
+  }, [allowBackNav]);
+
   const q = questions[idx];
   const totalUsed = Object.values(spent).reduce((a, b) => a + b, 0);
   const answered = questions.filter((x) => answers[x.id]).length;
@@ -71,18 +109,21 @@ export function ExamRunner({
     [attemptId],
   );
 
-  const nextOpen = useCallback(
-    (from: number) => {
-      for (let i = from + 1; i < questions.length; i++) if (!locked[questions[i].id]) return i;
-      for (let i = 0; i < questions.length; i++) if (!locked[questions[i].id]) return i;
-      return -1;
-    },
-    [questions, locked],
-  );
+  const goTo = useCallback((next: number) => {
+    idxRef.current = next;
+    setIdx(next);
+  }, []);
 
   const advance = useCallback(() => {
-    setIdx((i) => (i < questions.length - 1 ? i + 1 : i));
-  }, [questions.length]);
+    goTo(Math.min(idxRef.current + 1, questions.length - 1));
+  }, [goTo, questions.length]);
+
+  const nextOpenFrom = useCallback((from: number, lockMap: Record<string, boolean>) => {
+    const list = questionsRef.current;
+    for (let i = from + 1; i < list.length; i++) if (!lockMap[list[i].id]) return i;
+    for (let i = 0; i < list.length; i++) if (!lockMap[list[i].id]) return i;
+    return -1;
+  }, []);
 
   const submit = useCallback(
     async (mode: "manual" | "auto") => {
@@ -108,32 +149,57 @@ export function ExamRunner({
     [attemptId, answers, flagged, locked, spent, submitting],
   );
 
-  /* one interval, keyed on the current question — never one timer per question */
+  /* One wall-clock interval: it catches up after background throttling and
+     never nests one state update inside another updater. */
   useEffect(() => {
-    const t = setInterval(() => {
-      setRemaining((prev) => {
-        const left = prev[q.id];
-        if (left == null || locked[q.id]) return prev;
-        const nxt = Math.max(0, left - 1);
-        setSpent((s) => ({ ...s, [q.id]: (s[q.id] ?? 0) + 1 }));
-        if (nxt === 0) {
-          setLocked((l) => ({ ...l, [q.id]: true }));
-          const nx = nextOpen(idx);
-          if (nx === -1) setConfirmOpen(true);
-          else setIdx(nx);
+    let last = Date.now();
+    const step = () => {
+      const now = Date.now();
+      const elapsed = Math.max(0, Math.round((now - last) / 1000));
+      last = now;
+      if (elapsed === 0) return;
+      const list = questionsRef.current;
+      const qid = list[idxRef.current]?.id;
+      if (!qid || lockedRef.current[qid]) return;
+      const left = remainingRef.current[qid];
+      if (left == null || left <= 0) return;
+      const used = Math.min(elapsed, left);
+      const nxt = left - used;
+      remainingRef.current = { ...remainingRef.current, [qid]: nxt };
+      spentRef.current = { ...spentRef.current, [qid]: (spentRef.current[qid] ?? 0) + used };
+      setRemaining(remainingRef.current);
+      setSpent(spentRef.current);
+      if (nxt === 0) {
+        const lockMap = { ...lockedRef.current, [qid]: true };
+        lockedRef.current = lockMap;
+        setLocked(lockMap);
+        const nx = nextOpenFrom(idxRef.current, lockMap);
+        if (nx === -1) setConfirmOpen(true);
+        else {
+          idxRef.current = nx;
+          setIdx(nx);
         }
-        return { ...prev, [q.id]: nxt };
-      });
-    }, 1000);
-    return () => clearInterval(t);
-  }, [q.id, idx, locked, nextOpen]);
+      }
+    };
+    const id = setInterval(step, 250);
+    // On return from a hidden tab, step() charges the whole gap to the current
+    // question instead of silently dropping the elapsed time.
+    const onVisible = () => step();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [nextOpenFrom]);
 
   useEffect(() => {
-    if (totalUsed < totalSeconds || submitting) return;
-    // Defer so the ceiling check never calls setState during render/effect flush.
+    // Fire once only: retrying automatically after a failure would hammer the
+    // API forever. The candidate gets an explicit "Try again" button instead.
+    if (autoTried.current || totalUsed < totalSeconds) return;
+    autoTried.current = true;
     const t = setTimeout(() => void submit("auto"), 0);
     return () => clearTimeout(t);
-  }, [totalUsed, totalSeconds, submitting, submit]);
+  }, [totalUsed, totalSeconds, submit]);
 
   const choose = (val: Answer) => {
     if (locked[q.id]) return;
@@ -142,25 +208,38 @@ export function ExamRunner({
     if (q.format === "agree" || q.format === "ab") setTimeout(advance, 220);
   };
 
+  const chooseRef = useRef(choose);
+  const advanceRef = useRef(advance);
+  useEffect(() => {
+    chooseRef.current = choose;
+    advanceRef.current = advance;
+  });
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (confirmOpen) {
+      if (confirmOpenRef.current) {
         if (event.key === "Escape") setConfirmOpen(false);
         return;
       }
+      if (paletteOpenRef.current) {
+        if (event.key === "Escape") setPaletteOpen(false);
+        return;
+      }
+      const active = questionsRef.current[idxRef.current];
+      if (!active) return;
       const k = event.key.toLowerCase();
       if (["a", "b", "c", "d"].includes(k)) {
         const letter = k.toUpperCase() as Answer;
-        const allowed = q.part === 1 ? letter === "A" || letter === "D" : true;
+        const allowed = active.part === 1 ? letter === "A" || letter === "D" : true;
         if (allowed) {
           event.preventDefault();
-          choose(letter);
+          chooseRef.current(letter);
         }
         return;
       }
       if (k === "f") {
         event.preventDefault();
-        setFlagged((f) => ({ ...f, [q.id]: !f[q.id] }));
+        setFlagged((f) => ({ ...f, [active.id]: !f[active.id] }));
         return;
       }
       if (k === "p") {
@@ -170,16 +249,16 @@ export function ExamRunner({
       }
       if (event.key === "ArrowRight") {
         event.preventDefault();
-        advance();
+        advanceRef.current();
       }
-      if (event.key === "ArrowLeft" && allowBackNav) {
+      if (event.key === "ArrowLeft" && allowBackRef.current) {
         event.preventDefault();
-        setIdx((i) => Math.max(0, i - 1));
+        goTo(Math.max(0, idxRef.current - 1));
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, [goTo]);
 
   const progress = ((idx + 1) / questions.length) * 100;
   const sectionName =
@@ -323,7 +402,7 @@ export function ExamRunner({
           <button
             type="button"
             disabled={idx === 0 || !allowBackNav}
-            onClick={() => setIdx((i) => Math.max(0, i - 1))}
+            onClick={() => goTo(Math.max(0, idx - 1))}
             className="h-10 rounded-lg border border-ink/15 px-4 text-sm font-semibold text-ink disabled:opacity-40"
           >
             Previous
@@ -375,7 +454,7 @@ export function ExamRunner({
                     key={item.id}
                     type="button"
                     onClick={() => {
-                      setIdx(i);
+                      goTo(i);
                       setPaletteOpen(false);
                     }}
                     className={`h-9 rounded-md text-xs font-semibold tabular-nums ${
@@ -420,7 +499,19 @@ export function ExamRunner({
               <div className="flex justify-between"><dt className="text-ink/55">Flagged</dt><dd className="font-semibold text-ink">{flaggedCount}</dd></div>
               <div className="flex justify-between"><dt className="text-ink/55">Time used</dt><dd className="font-semibold text-ink">{Math.floor(totalUsed / 60)}:{String(totalUsed % 60).padStart(2, "0")} of {Math.floor(totalSeconds / 60)}:00</dd></div>
             </dl>
-            {submitError && <p className="mt-3 rounded-lg bg-crimson/8 px-3 py-2 text-sm text-crimson">{submitError}</p>}
+            {submitError && (
+              <div className="mt-3 rounded-lg bg-crimson/8 px-3 py-2 text-sm text-crimson">
+                <p>{submitError}</p>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => submit("manual")}
+                  className="mt-2 h-9 rounded-lg bg-crimson px-4 text-sm font-semibold text-white disabled:opacity-60"
+                >
+                  {submitting ? "Retrying…" : "Try again"}
+                </button>
+              </div>
+            )}
             <div className="mt-5 flex justify-end gap-2">
               <button type="button" onClick={() => setConfirmOpen(false)} className="h-10 rounded-lg border border-ink/15 px-4 text-sm font-semibold text-ink">
                 Keep working

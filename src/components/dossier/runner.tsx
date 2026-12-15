@@ -56,6 +56,9 @@ export function DossierRunner({
   const [watIndex, setWatIndex] = useState(0);
   const [srtIndex, setSrtIndex] = useState(0);
   const [busy, setBusy] = useState(false);
+  // Files already stored during a failed attempt: retries reuse their path
+  // instead of uploading the same sheet again.
+  const uploadedOnce = useRef(new Map<string, string>());
   const [message, setMessage] = useState<string | null>(null);
   const [skippedNote, setSkippedNote] = useState<string | null>(null);
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -243,10 +246,17 @@ export function DossierRunner({
         for (let i = 0; i < list.length; i++) {
           const t = targets.targets[i];
           const f = list[i];
+          const key = `${t.kind}:${f.file.name}:${f.file.size}`;
+          const already = uploadedOnce.current.get(key);
+          if (already) {
+            uploaded.push({ kind: t.kind, path: already });
+            continue;
+          }
           try {
             await uploadWithProgress(t.path, t.token, f.file, (pct) =>
               setMessage(`Uploading ${f.label.toLowerCase()}… ${pct}%`),
             );
+            uploadedOnce.current.set(key, t.path);
             uploaded.push({ kind: t.kind, path: t.path });
           } catch (err) {
             const reason = err instanceof Error ? err.message : "upload failed";

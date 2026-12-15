@@ -1,18 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { useRef, useState, useTransition, type FormEvent } from "react";
 import { Paperclip, X } from "lucide-react";
 import { inputClass, submitClass, textareaClass } from "@/components/mentorship/ui";
-
-function SubmitButton({ label }: { label: string }) {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" disabled={pending} className={submitClass}>
-      {pending ? "Uploading and saving…" : label}
-    </button>
-  );
-}
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.mp3,.m4a,.wav,.mp4,.webm,.mov,.txt,.doc,.docx";
 
@@ -32,6 +22,7 @@ export function SubmissionForm({
   initialLink?: string;
 }) {
   const [files, setFiles] = useState<File[]>([]);
+  const [pending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
 
   function addFiles(list: FileList | null) {
@@ -40,8 +31,22 @@ export function SubmissionForm({
     if (inputRef.current) inputRef.current.value = "";
   }
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const formData = new FormData(event.currentTarget);
+    // The native file input is cleared after picking (so the same file can be
+    // picked again), which means its files are gone from FormData. Append the
+    // ones kept in state so attachments actually reach the server.
+    formData.delete("files");
+    for (const file of files) formData.append("files", file);
+    startTransition(async () => {
+      await action(formData);
+    });
+  }
+
   return (
-    <form action={action} className="space-y-4" encType="multipart/form-data">
+    <form onSubmit={handleSubmit} className="space-y-4" encType="multipart/form-data">
       <input type="hidden" name="assignmentId" value={assignmentId} />
       <div>
         <label className="text-xs font-bold tracking-[0.08em] text-ink/55 uppercase" htmlFor="content">
@@ -123,7 +128,9 @@ export function SubmissionForm({
           Submitting creates a new version. Earlier versions and their evaluations are kept on your
           record.
         </p>
-        <SubmitButton label={label} />
+        <button type="submit" disabled={pending} className={submitClass}>
+          {pending ? "Uploading and saving…" : label}
+        </button>
       </div>
     </form>
   );
