@@ -17,6 +17,13 @@ export function SiteFooter() {
           <Link href="/terms" className="transition-colors hover:text-crimson">
             Terms of Service
           </Link>
+          <span aria-hidden className="hidden h-4 w-px bg-ink/15 sm:inline-block" />
+          <Link href="/login?next=/mentor" className="font-semibold transition-colors hover:text-crimson">
+            Mentor login
+          </Link>
+          <Link href="/admin/login" className="font-semibold transition-colors hover:text-crimson">
+            Admin login
+          </Link>
         </nav>
 
         <p className="text-sm text-ink/45">© 2026 Learners Park</p>

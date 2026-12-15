@@ -8,7 +8,7 @@ export const instant = false;
 
 export const metadata: Metadata = {
   title: "Sign in | Learners Park",
-  description: "Sign in with Google to attempt CSSS tests and track your progress.",
+  description: "Sign in with Google to attempt CSSS tests, track your progress or manage your mentees.",
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -16,6 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const nextParam = params.next;
   const next = typeof nextParam === "string" ? nextParam : "/csss";
   const hasError = params.error === "auth";
+  const forMentor = next.startsWith("/mentor");
 
   return (
     <div className="flex min-h-screen flex-col bg-bg-light">
@@ -30,14 +31,15 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <main className="flex flex-1 items-center justify-center px-5 py-12">
         <div className="w-full max-w-[440px] rounded-2xl border border-ink/10 bg-white p-8 shadow-[0_24px_60px_-40px_rgba(6,21,13,0.5)] sm:p-10">
           <span className="rounded-md bg-ink px-3 py-1.5 text-xs font-bold tracking-[0.14em] text-white uppercase">
-            CSSS
+            {forMentor ? "Mentor" : "CSSS"}
           </span>
           <h1 className="mt-6 text-[clamp(1.6rem,3.4vw,2rem)] font-extrabold tracking-[-0.02em] text-ink">
             Sign in to continue
           </h1>
           <p className="mt-3 text-[0.95rem] leading-relaxed text-ink/60">
-            Sign in with your Google account to attempt tests and track your
-            performance over time.
+            {forMentor
+              ? "Sign in with your Google account to review your mentees, evaluate their submissions and record scores."
+              : "Sign in with your Google account to attempt tests and track your performance over time."}
           </p>
 
           {hasError && (
@@ -51,11 +53,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </div>
 
           <Link
-            href="/csss"
+            href={forMentor ? "/mentorship" : "/csss"}
             className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-ink/55 transition-colors hover:text-ink"
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={2.3} />
-            Back to tests
+            {forMentor ? "Back to mentorship" : "Back to tests"}
           </Link>
         </div>
       </main>
