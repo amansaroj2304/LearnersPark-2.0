@@ -213,10 +213,8 @@ export default async function MentorshipPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               {[
-                { title: "No payment", body: "No card details, subscriptions or checkout. The team will announce separately if paid plans are introduced later." },
                 { title: "Mentor allocation", body: "The programme team matches each candidate to an approved mentor based on profile and capacity." },
                 { title: "One profile", body: "Registration gives you a permanent student ID; every submission and evaluation stays in the same history." },
-                { title: "Developmental only", body: "Feedback is internal learning support, not an official SSB, psychologist or selection board assessment." },
               ].map((item) => (
                 <div key={item.title} className="rounded-2xl border border-ink/10 bg-[#fafaf4] p-5">
                   <p className="font-bold text-ink">{item.title}</p>
@@ -241,7 +239,7 @@ export default async function MentorshipPage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/mentor/apply" className={buttonClasses("outline", "sm", "gap-2")}>
-                <UserRoundCheck className="h-4 w-4" /> Apply as a mentor
+                <UserRoundCheck className="h-4 w-4" /> Apply for mentor
               </Link>
             </div>
           </div>
