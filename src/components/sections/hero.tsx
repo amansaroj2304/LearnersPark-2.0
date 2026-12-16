@@ -249,39 +249,68 @@ function MobileVisual() {
   );
 }
 
+function FloatingSocial({
+  href,
+  label,
+  tip,
+  src,
+  ring,
+}: {
+  href: string;
+  label: string;
+  tip: string;
+  src: string;
+  ring: string;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      className="group relative flex rounded-full outline-none transition-transform duration-200 ease-out hover:-translate-y-0.5 hover:scale-110 focus-visible:-translate-y-0.5 focus-visible:scale-110 active:scale-95"
+    >
+      <span
+        className="pointer-events-none absolute top-1/2 right-full mr-2.5 hidden -translate-y-1/2 translate-x-2 rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-white opacity-0 shadow-lg transition-all duration-200 ease-out group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 sm:block"
+        role="tooltip"
+      >
+        {tip}
+        <span aria-hidden className="absolute top-1/2 left-full -ml-px -translate-y-1/2 border-4 border-transparent border-l-ink" />
+      </span>
+      <span
+        className={`flex h-[52px] w-[52px] items-center justify-center rounded-full shadow-md transition-shadow duration-200 group-hover:shadow-xl sm:h-[60px] sm:w-[60px] ${ring}`}
+      >
+        <Image
+          src={src}
+          alt=""
+          width={60}
+          height={60}
+          className="h-full w-full transition-transform duration-300 group-hover:rotate-[8deg]"
+        />
+      </span>
+    </a>
+  );
+}
+
 function FloatingContact() {
   return (
-    <div className="fixed top-1/2 right-3 z-40 flex -translate-y-1/2 flex-col gap-3 sm:right-4">
-      <a
+    // Mobile: top-right under the header so it never covers the hero CTAs.
+    // Desktop: vertically centred on the right edge.
+    <div className="fixed right-3 top-[84px] z-40 flex flex-col gap-2.5 sm:top-1/2 sm:right-4 sm:-translate-y-1/2 sm:gap-3">
+      <FloatingSocial
         href="https://chat.whatsapp.com/KTr1mDI11p4DCY5vsaZzkt"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Join the Learners Park WhatsApp group"
-        className="transition-transform duration-200 hover:scale-110"
-      >
-        <Image
-          src="/icon-whatsapp.png"
-          alt=""
-          width={60}
-          height={60}
-          className="h-12 w-12 sm:h-[60px] sm:w-[60px]"
-        />
-      </a>
-      <a
+        label="Join the Learners Park WhatsApp group"
+        tip="Join our WhatsApp group"
+        src="/icon-whatsapp.png"
+        ring="ring-2 ring-transparent group-hover:ring-[#25D366]/70 group-focus-visible:ring-[#25D366]/70"
+      />
+      <FloatingSocial
         href="https://t.me/learnerspark"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Join the Learners Park Telegram channel"
-        className="transition-transform duration-200 hover:scale-110"
-      >
-        <Image
-          src="/icon-telegram.png"
-          alt=""
-          width={60}
-          height={60}
-          className="h-12 w-12 sm:h-[60px] sm:w-[60px]"
-        />
-      </a>
+        label="Join the Learners Park Telegram channel"
+        tip="Join our Telegram channel"
+        src="/icon-telegram.png"
+        ring="ring-2 ring-transparent group-hover:ring-[#229ED9]/70 group-focus-visible:ring-[#229ED9]/70"
+      />
     </div>
   );
 }
