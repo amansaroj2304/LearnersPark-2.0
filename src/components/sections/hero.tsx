@@ -253,8 +253,10 @@ function FloatingContact() {
   return (
     <div className="fixed top-1/2 right-3 z-40 flex -translate-y-1/2 flex-col gap-3 sm:right-4">
       <a
-        href="#whatsapp"
-        aria-label="Chat on WhatsApp"
+        href="https://chat.whatsapp.com/KTr1mDI11p4DCY5vsaZzkt"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Join the Learners Park WhatsApp group"
         className="transition-transform duration-200 hover:scale-110"
       >
         <Image
@@ -266,8 +268,10 @@ function FloatingContact() {
         />
       </a>
       <a
-        href="#telegram"
-        aria-label="Join us on Telegram"
+        href="https://t.me/learnerspark"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Join the Learners Park Telegram channel"
         className="transition-transform duration-200 hover:scale-110"
       >
         <Image
