@@ -25,10 +25,10 @@ export function Hero() {
       <RightVisual />
 
       <Container className="relative z-20">
-        <div className="flex max-w-[46rem] flex-col py-10 sm:py-16 lg:min-h-[760px] lg:justify-center lg:py-24">
-          <div className="flex items-center gap-4">
-            <span aria-hidden className="h-[2px] w-10 shrink-0 bg-crimson sm:w-16" />
-            <p className="text-[0.7rem] font-semibold tracking-[0.25em] text-ink/80 uppercase sm:text-sm">
+        <div className="flex max-w-[46rem] flex-col py-10 sm:py-16 lg:min-h-[clamp(700px,calc(100svh-83px),1000px)] lg:justify-center lg:py-24">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <span aria-hidden className="hidden h-[2px] w-16 shrink-0 bg-crimson sm:block" />
+            <p className="text-[0.8rem] font-semibold tracking-[0.15em] text-ink/80 uppercase sm:text-sm sm:tracking-[0.25em]">
               Discipline
               <Dot />
               Guidance
@@ -67,7 +67,7 @@ export function Hero() {
               className={buttonClasses(
                 "primary",
                 "lg",
-                "w-full gap-2.5 sm:w-auto sm:min-w-[17.5rem]",
+                "w-full gap-2.5 sm:w-auto sm:min-w-[15rem]",
               )}
             >
               Get Started for Free
@@ -79,7 +79,7 @@ export function Hero() {
                 className={buttonClasses(
                   "outline",
                   "lg",
-                  "w-full gap-2 sm:w-auto sm:min-w-[13.5rem]",
+                  "w-full gap-2 sm:w-auto sm:min-w-[11.5rem]",
                 )}
               >
                 <FileText className="h-5 w-5" strokeWidth={1.8} />
@@ -90,7 +90,7 @@ export function Hero() {
                 className={buttonClasses(
                   "outline",
                   "lg",
-                  "w-full gap-2 sm:w-auto sm:min-w-[13.5rem]",
+                  "w-full gap-2 sm:w-auto sm:min-w-[11.5rem]",
                 )}
               >
                 <FileText className="h-5 w-5" strokeWidth={1.8} />
@@ -99,11 +99,17 @@ export function Hero() {
             </div>
           </div>
 
-          <MicroNav className="mt-12 lg:hidden" />
+          <div className="mt-12 hidden sm:block lg:hidden">
+            <MicroNav />
+          </div>
         </div>
       </Container>
 
-      <MicroNav className="pointer-events-none absolute bottom-9 left-[66px] z-20 hidden lg:flex" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-9 z-20 hidden lg:block">
+        <Container>
+          <MicroNav />
+        </Container>
+      </div>
 
       <FloatingContact />
     </section>
@@ -128,9 +134,9 @@ function Dot({ variant = "eyebrow" }: { variant?: "eyebrow" | "exam" }) {
 function MicroNav({ className }: { className?: string }) {
   const items = ["Learn", "Practice", "Improve", "Succeed"];
   return (
-    <div className={cn("flex items-center gap-4", className)}>
+    <div className={cn("flex items-center gap-3 sm:gap-4", className)}>
       <span aria-hidden className="hidden h-12 w-[3px] bg-crimson lg:block" />
-      <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.7rem] font-semibold tracking-[0.25em] text-ink/60 uppercase sm:text-xs">
+      <p className="flex items-center gap-x-3 text-[0.8rem] font-semibold tracking-[0.16em] text-ink/75 uppercase sm:gap-x-4 sm:text-xs sm:tracking-[0.25em]">
         {items.map((item, i) => (
           <Fragment key={item}>
             {i > 0 && <span aria-hidden className="h-3.5 w-px bg-ink/25" />}
@@ -153,7 +159,7 @@ function HeroBackdrop() {
         width={335}
         height={140}
         priority
-        className="absolute top-[7%] left-[38%] hidden w-[22rem] opacity-60 mix-blend-multiply md:block"
+        className="absolute top-[7%] left-[38%] hidden w-[22rem] opacity-60 mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,#000_35%,transparent_78%)] md:block"
       />
 
       <Image
@@ -161,7 +167,7 @@ function HeroBackdrop() {
         alt=""
         width={380}
         height={120}
-        className="absolute bottom-[26%] left-[24%] w-[22rem] opacity-40 mix-blend-multiply [mask-image:linear-gradient(to_right,transparent,#000_30%,#000_70%,transparent)] md:w-[26rem]"
+        className="absolute bottom-[26%] left-[24%] w-[22rem] opacity-40 mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,#000_40%,transparent_80%)] md:w-[26rem]"
       />
 
       <Image
@@ -169,7 +175,7 @@ function HeroBackdrop() {
         alt=""
         width={800}
         height={160}
-        className="absolute bottom-0 left-0 w-[60%] opacity-55 mix-blend-multiply [mask-image:linear-gradient(to_bottom,transparent,#000_30%,#000_82%,transparent)] lg:w-[52%]"
+        className="absolute bottom-0 left-0 w-[60%] opacity-55 mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,#000_45%,transparent_85%)] lg:w-[52%]"
       />
 
       <span className="absolute bottom-[18%] left-[34%] hidden h-px w-[42%] rotate-[-8deg] bg-white/70 lg:block" />
@@ -214,8 +220,7 @@ function MobileVisual() {
       aria-hidden
       className="relative isolate h-[360px] overflow-hidden sm:h-[440px] lg:hidden"
     >
-      <div className="absolute inset-0 bg-[linear-gradient(135deg,#f3f4eb_0%,#e4e7d8_100%)]" />
-      <TopoLines className="absolute top-0 left-1/3 h-[70%] w-[80%] text-sage-deep/25" />
+            <TopoLines className="absolute top-0 left-1/3 h-[70%] w-[80%] text-sage-deep/25" />
 
       <Image
         src="/fighter-jets.png"
@@ -223,14 +228,14 @@ function MobileVisual() {
         width={335}
         height={140}
         priority
-        className="absolute top-8 left-6 w-40 opacity-60 mix-blend-multiply sm:w-52"
+        className="absolute top-8 left-6 w-40 opacity-60 mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,#000_35%,transparent_78%)] sm:w-52"
       />
       <Image
         src="/india-gate.png"
         alt=""
         width={800}
         height={160}
-        className="absolute bottom-0 left-0 w-[80%] opacity-55 mix-blend-multiply [mask-image:linear-gradient(to_bottom,transparent,#000_30%,#000_80%,transparent)]"
+        className="absolute bottom-0 left-0 w-[80%] opacity-55 mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,#000_45%,transparent_85%)]"
       />
 
       <DiamondShape className="absolute top-[10%] left-1/2 h-[88%] w-auto -translate-x-1/2 text-crimson-shape" />
