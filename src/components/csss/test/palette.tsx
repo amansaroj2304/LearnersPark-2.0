@@ -86,13 +86,14 @@ export function PaletteGrid({
   start,
   count,
   state,
-  locked = false,
+  expired,
   onSelect,
 }: {
   start: number;
   count: number;
   state: PaletteState;
-  locked?: boolean;
+  /** Questions whose own countdown already ran out; they stay visible but cannot be reopened. */
+  expired?: Record<number, boolean>;
   onSelect: (questionIndex: number) => void;
 }) {
   return (
@@ -101,18 +102,20 @@ export function PaletteGrid({
         const questionIndex = start + localIndex;
         const status = getPaletteStatus(questionIndex, state);
         const isCurrent = questionIndex === state.current;
+        const isExpired = Boolean(expired?.[questionIndex]);
         return (
           <button
             key={questionIndex}
             type="button"
             onClick={() => onSelect(questionIndex)}
-            disabled={locked}
+            disabled={isExpired && !isCurrent}
             aria-current={isCurrent}
+            title={isExpired ? "Time for this question is up" : undefined}
             className={cn(
               "relative flex h-9 w-full items-center justify-center rounded-md border text-sm font-semibold transition-all",
               paletteStyles[status],
               isCurrent && "ring-2 ring-ink/70 ring-offset-2 ring-offset-white",
-              locked && "cursor-not-allowed opacity-50",
+              isExpired && "cursor-not-allowed opacity-50",
             )}
           >
             {localIndex + 1}

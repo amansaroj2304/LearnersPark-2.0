@@ -5,6 +5,8 @@ import { Paperclip, X } from "lucide-react";
 import { inputClass, submitClass, textareaClass } from "@/components/mentorship/ui";
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.mp3,.m4a,.wav,.mp4,.webm,.mov,.txt,.doc,.docx";
+const MAX_FILES = 5;
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
 export function SubmissionForm({
   action,
@@ -24,10 +26,22 @@ export function SubmissionForm({
   const [files, setFiles] = useState<File[]>([]);
   const [pending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [note, setNote] = useState<string | null>(null);
 
   function addFiles(list: FileList | null) {
     if (!list) return;
-    setFiles((current) => [...current, ...Array.from(list)].slice(0, 5));
+    const picked = Array.from(list);
+    const tooBig = picked.filter((file) => file.size > MAX_FILE_BYTES).map((file) => file.name);
+    const accepted = picked.filter((file) => file.size > 0 && file.size <= MAX_FILE_BYTES);
+    const merged = [...files, ...accepted];
+    setFiles(merged.slice(0, MAX_FILES));
+    if (merged.length > MAX_FILES) {
+      setNote(`Only ${MAX_FILES} files can be attached; the extra ones were ignored.`);
+    } else {
+      setNote(tooBig.length ? `Over the 25 MB limit and not attached: ${tooBig.join(", ")}` : null);
+    }
+    // Clearing the native input lets the same file be picked again; the files
+    // kept in state are appended to FormData on submit.
     if (inputRef.current) inputRef.current.value = "";
   }
 
@@ -41,12 +55,19 @@ export function SubmissionForm({
     formData.delete("files");
     for (const file of files) formData.append("files", file);
     startTransition(async () => {
-      await action(formData);
+      try {
+        await action(formData);
+        // The action redirects on success; keep the list only if it threw.
+        setFiles([]);
+        setNote(null);
+      } catch {
+        setNote("Could not submit. Your selected files are still attached — please try again.");
+      }
     });
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" encType="multipart/form-data">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <input type="hidden" name="assignmentId" value={assignmentId} />
       <div>
         <label className="text-xs font-bold tracking-[0.08em] text-ink/55 uppercase" htmlFor="content">
@@ -81,7 +102,7 @@ export function SubmissionForm({
             <div className="mt-1.5">
               <label className="flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-ink/25 px-3 text-sm font-semibold text-ink/60 hover:border-crimson hover:text-crimson">
                 <Paperclip className="h-4 w-4" />
-                Attach up to 5 files
+                Attach up to {MAX_FILES} files
                 <input
                   ref={inputRef}
                   type="file"
@@ -99,6 +120,12 @@ export function SubmissionForm({
           </div>
         )}
       </div>
+
+      {note && (
+        <p role="alert" className="text-xs font-semibold text-crimson">
+          {note}
+        </p>
+      )}
 
       {files.length > 0 && (
         <ul className="space-y-1.5">

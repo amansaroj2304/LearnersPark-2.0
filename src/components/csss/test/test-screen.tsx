@@ -219,7 +219,11 @@ export function TestScreen({
   const state: PaletteState = { current, answers, marked, visited };
   const counts = countStatuses(questions.length, state);
   const selected = answers[current];
-  const locked = false;
+  // Questions whose own countdown has run out. Navigation (Save & Next,
+  // Mark for Review & Next and the palette) stays open for every other
+  // question instead of the old hardcoded global lock.
+  const [expired, setExpired] = useState<Record<number, boolean>>({});
+  const currentExpired = Boolean(expired[current]);
 
   const handleNavigate = (questionIndex: number) => {
     onNavigate(questionIndex);
@@ -230,6 +234,11 @@ export function TestScreen({
     const target = Math.min(current + 1, questions.length - 1);
     onSaveAndNext();
     setOpenSection(sectionIndexForQuestion(target));
+  };
+
+  const handleExpire = () => {
+    setExpired((value) => (value[current] ? value : { ...value, [current]: true }));
+    handleSaveAndNext();
   };
 
   const handleMarkForReviewNext = () => {
@@ -249,8 +258,10 @@ export function TestScreen({
 
   return (
     <div className="relative flex h-screen flex-col overflow-hidden bg-white">
-      <header className="flex h-[64px] shrink-0 items-center gap-4 border-b border-ink/10 px-4 sm:px-6">
-        <Logo className="h-8 w-auto shrink-0" />
+      <header className="flex h-[64px] shrink-0 items-center gap-2 overflow-hidden border-b border-ink/10 px-3 sm:gap-4 sm:px-6">
+        <span className="hidden shrink-0 min-[360px]:block">
+          <Logo className="h-8 w-auto shrink-0" />
+        </span>
         <span className="hidden truncate text-sm font-medium text-ink/60 md:block">
           {title}
         </span>
@@ -262,7 +273,7 @@ export function TestScreen({
           <div className="flex items-center gap-1 sm:gap-1.5">
             {[time.h, time.m, time.s].map((part, index) => (
               <span key={index} className="flex items-center gap-1 sm:gap-1.5">
-                <span className="flex h-8 min-w-8 items-center justify-center rounded-md bg-ink/85 px-1.5 text-sm font-bold text-white tabular-nums sm:h-9 sm:min-w-9 sm:px-2 sm:text-base">
+                <span className="flex h-7 min-w-7 items-center justify-center rounded-md bg-ink/85 px-1 text-sm font-bold text-white tabular-nums sm:h-9 sm:min-w-9 sm:px-2 sm:text-base">
                   {part}
                 </span>
                 {index < 2 && <span className="text-sm font-bold text-ink/70 sm:text-base">:</span>}
@@ -284,9 +295,16 @@ export function TestScreen({
             type="button"
             onClick={() => setMobilePalette(true)}
             aria-label="Question palette"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-ink/15 text-ink md:hidden"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ink/15 text-ink md:hidden"
           >
             <ListChecks className="h-4 w-4" strokeWidth={2.2} />
+          </button>
+          <button
+            type="button"
+            onClick={onSubmit}
+            className="flex h-9 shrink-0 items-center rounded-lg bg-crimson px-3 text-sm font-semibold text-white transition-colors hover:bg-crimson-shape md:hidden"
+          >
+            Submit
           </button>
           <button
             type="button"
@@ -340,7 +358,7 @@ export function TestScreen({
                     }
                     seconds={section.secondsPerQuestion}
                     paused={paused || modalOpen}
-                    onExpire={handleSaveAndNext}
+                    onExpire={handleExpire}
                   />
                 </div>
                 <label className="flex items-center gap-2 text-sm font-semibold text-ink/70">
@@ -400,7 +418,9 @@ export function TestScreen({
                               key={optionIndex}
                               type="button"
                               onClick={() => onSelect(current, optionIndex)}
+                              disabled={currentExpired}
                               className={cn(
+                                currentExpired && "pointer-events-none opacity-60",
                                 "flex items-center gap-4 rounded-xl border px-5 py-4 text-left text-[0.98rem] transition-colors",
                                 isSelected
                                   ? "border-crimson bg-crimson/5 text-ink"
@@ -449,7 +469,6 @@ export function TestScreen({
               <button
                 type="button"
                 onClick={handleMarkForReviewNext}
-                disabled={locked}
                 className="min-h-10 rounded-lg bg-bg-light-2 px-2.5 py-1.5 text-xs leading-tight font-semibold text-ink transition-colors hover:bg-bg-light-2/70 disabled:pointer-events-none disabled:opacity-50 sm:min-h-11 sm:px-5 sm:text-sm"
               >
                 Mark for Review <span className="hidden sm:inline">&amp; Next</span>
@@ -466,7 +485,6 @@ export function TestScreen({
             <button
               type="button"
               onClick={handleSaveAndNext}
-              disabled={locked}
               className="min-h-10 shrink-0 rounded-lg bg-crimson px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-crimson-shape disabled:pointer-events-none disabled:opacity-50 sm:min-h-11 sm:px-7 sm:text-sm"
             >
               Save &amp; Next
@@ -543,7 +561,7 @@ export function TestScreen({
                               start={csssSectionStarts[index]}
                               count={item.questionCount}
                               state={state}
-                              locked={locked}
+                              expired={expired}
                               onSelect={handleNavigate}
                             />
                           </div>
