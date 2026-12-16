@@ -63,7 +63,7 @@ export function MobileNav({ links }: { links: MobileNavLink[] }) {
         aria-label="Open menu"
         aria-expanded={open}
         aria-controls="mobile-menu"
-        className="-ml-1 flex h-10 w-10 items-center justify-center rounded-lg text-ink hover:bg-ink/5 xl:hidden"
+        className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink hover:bg-ink/5 xl:hidden"
       >
         <Menu className="h-6 w-6" strokeWidth={2.3} aria-hidden="true" />
       </button>
@@ -95,7 +95,7 @@ export function MobileNav({ links }: { links: MobileNavLink[] }) {
                   triggerRef.current?.focus();
                 }}
                 aria-label="Close menu"
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-ink/70 hover:bg-ink/5 hover:text-ink"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-ink/70 hover:bg-ink/5 hover:text-ink"
               >
                 <X className="h-5 w-5" strokeWidth={2.3} aria-hidden="true" />
               </button>
@@ -127,11 +127,11 @@ export function MobileNav({ links }: { links: MobileNavLink[] }) {
                 ),
               )}
             </nav>
-            <div className="border-t border-ink/10 px-5 py-5 text-sm text-ink/60">
+            <div className="flex items-center gap-1 border-t border-ink/10 px-3 py-3 text-[0.95rem] font-medium text-ink/75">
               <Link
                 href="/privacy"
                 onClick={() => setOpen(false)}
-                className="hover:text-crimson"
+                className="flex h-11 items-center rounded px-2 hover:text-crimson"
               >
                 Privacy
               </Link>
@@ -141,7 +141,7 @@ export function MobileNav({ links }: { links: MobileNavLink[] }) {
               <Link
                 href="/terms"
                 onClick={() => setOpen(false)}
-                className="hover:text-crimson"
+                className="flex h-11 items-center rounded px-2 hover:text-crimson"
               >
                 Terms
               </Link>

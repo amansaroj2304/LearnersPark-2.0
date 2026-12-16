@@ -12,7 +12,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 bg-white shadow-[0_1px_0_rgba(6,21,13,0.07)]">
       <Container className="relative flex h-[68px] items-center justify-between gap-4 md:h-[83px]">
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <MobileNav
             links={[
               { label: "Home", href: "/" },
@@ -20,8 +20,8 @@ export function SiteHeader() {
               { label: "My Progress", href: "/progress" },
             ]}
           />
-          <Link href="/" aria-label="Learners Park home" className="flex shrink-0 items-center">
-            <Logo className="h-9 w-auto sm:h-11 md:h-12 lg:h-14" />
+          <Link href="/" aria-label="Learners Park home" className="-my-2 flex shrink-0 items-center py-2">
+            <Logo className="h-8 w-auto sm:h-11 md:h-12 lg:h-14" />
           </Link>
         </div>
         <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-10 xl:flex xl:gap-12">
@@ -31,7 +31,7 @@ export function SiteHeader() {
                 key={link.label}
                 aria-disabled="true"
                 title="Coming soon"
-                className="flex items-center gap-2 whitespace-nowrap text-lg font-medium text-ink/60 xl:text-[1.35rem]"
+                className="flex items-center gap-2 rounded py-2 whitespace-nowrap text-lg font-medium text-ink/70 xl:text-[1.35rem]"
               >
                 {link.label}
                 <span className="rounded-md bg-sage/40 px-2 py-0.5 text-[0.6rem] font-bold tracking-[0.12em] text-olive-deep uppercase">
@@ -42,7 +42,7 @@ export function SiteHeader() {
               <Link
                 key={link.label}
                 href={link.href}
-                className="whitespace-nowrap text-lg font-medium text-ink/90 transition-colors hover:text-crimson xl:text-[1.35rem]"
+                className="rounded px-1 py-2 whitespace-nowrap text-lg font-medium text-ink/90 transition-colors hover:text-crimson xl:text-[1.35rem]"
               >
                 {link.label}
               </Link>
@@ -55,11 +55,12 @@ export function SiteHeader() {
               className={buttonClasses(
                 "primary",
                 "sm",
-                "gap-2 md:h-12 md:gap-2.5 md:px-9 md:text-[0.95rem]",
+                "shrink-0 gap-2 px-3.5 sm:px-5 md:h-12 md:gap-2.5 md:px-9 md:text-[0.95rem]",
               )}
             >
-              Get Started
-              <ArrowRight className="h-4 w-4" strokeWidth={2.6} />
+              <span className="sm:hidden">Start</span>
+              <span className="hidden sm:inline">Get Started</span>
+              <ArrowRight className="h-4 w-4" strokeWidth={2.6} aria-hidden />
             </GetStartedDialog>
           }
         />
