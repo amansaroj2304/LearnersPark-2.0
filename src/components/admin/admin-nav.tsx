@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
+  Award,
   BookOpenCheck,
   ClipboardList,
   LayoutDashboard,
@@ -13,6 +14,7 @@ import {
   ShieldCheck,
   LogOut,
   ScrollText,
+  Trophy,
   Users,
   UserRound,
 } from "lucide-react";
@@ -27,6 +29,8 @@ const items = [
   { href: "/admin/ssb", label: "SSB tests", icon: ShieldCheck },
   { href: "/admin/dossier", label: "Daily drills", icon: ClipboardList },
   { href: "/admin/mentorship", label: "Mentorship", icon: UserRound },
+  { href: "/admin/results", label: "Results", icon: Trophy },
+  { href: "/admin/mentors", label: "Homepage mentors", icon: Award },
   { href: "/admin/logins", label: "Login activity", icon: LogIn },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText },
   { href: "/admin/account", label: "Account", icon: KeyRound },
