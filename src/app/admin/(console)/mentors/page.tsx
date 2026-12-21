@@ -27,6 +27,12 @@ function MentorForm({ mentor }: { mentor?: ShowcaseMentor }) {
   return (
     <div className="grid gap-4 rounded-2xl border border-ink/10 bg-[#f7f8f1] p-4 md:grid-cols-[180px_1fr]">
       <ImageUpload kind="mentors" initialPath={mentor?.photo_path} label="Professional photograph" aspect="aspect-[4/5]" />
+      <div className="space-y-3 md:col-span-2">
+        <ImageUpload kind="mentors" initialPath={mentor?.ssb_photo_path} label="SSB board photograph (optional)" aspect="aspect-[3/2]" />
+        <Field label="SSB photograph caption (optional)">
+          <input name="ssbPhotoCaption" maxLength={200} defaultValue={mentor?.ssb_photo_caption ?? ""} className={input} placeholder="At SSB Bhopal, Bangalore and Kolkata" />
+        </Field>
+      </div>
       <fieldset className="grid gap-3 sm:grid-cols-2">
         {mentor && <input type="hidden" name="id" value={mentor.id} />}
         <Field label="Full name">

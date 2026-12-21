@@ -44,6 +44,7 @@ export default async function MentorProfilePage({ params }: Params) {
   if (!mentor) notFound();
 
   const photo = photoUrl(mentor.photo_path);
+  const ssbPhoto = photoUrl(mentor.ssb_photo_path);
   const links = [
     { href: mentor.linkedin_url, label: "LinkedIn", icon: Link2 },
     { href: mentor.instagram_url, label: "Instagram", icon: AtSign },
@@ -153,6 +154,28 @@ export default async function MentorProfilePage({ params }: Params) {
               )}
             </ProfileBlock>
           </Container>
+
+          {ssbPhoto && (
+            <Container className="pb-16">
+              <div className="mx-auto max-w-[1100px]">
+              <figure className="overflow-hidden rounded-2xl border border-ink/10 bg-ink">
+                <div className="relative aspect-[3/2] w-full">
+                  <Image
+                    src={ssbPhoto}
+                    alt={mentor.ssb_photo_caption ?? `${mentor.full_name} at an SSB board`}
+                    fill
+                    loading="lazy"
+                    sizes="(min-width: 1680px) 1548px, 100vw"
+                    className="object-cover"
+                  />
+                </div>
+                {mentor.ssb_photo_caption && (
+                  <figcaption className="px-6 py-4 text-sm text-white/75">{mentor.ssb_photo_caption}</figcaption>
+                )}
+              </figure>
+              </div>
+            </Container>
+          )}
         </section>
       </main>
       <SiteFooter />

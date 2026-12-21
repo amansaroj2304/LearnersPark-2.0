@@ -41,6 +41,8 @@ export type ShowcaseMentor = {
   expertise: string[];
   intro: string | null;
   photo_path: string | null;
+  ssb_photo_path: string | null;
+  ssb_photo_caption: string | null;
   linkedin_url: string | null;
   instagram_url: string | null;
   website_url: string | null;
@@ -54,7 +56,7 @@ export const STORY_COLUMNS =
   "id,full_name,achievement,exam,entry,academy,selection_year,batch,testimonial,photo_path,video_url,consent_obtained,is_published,is_sample,sort_order,created_at";
 
 export const MENTOR_COLUMNS =
-  "id,slug,full_name,designation,qualifications,background,expertise,intro,photo_path,linkedin_url,instagram_url,website_url,is_published,is_sample,sort_order,created_at";
+  "id,slug,full_name,designation,qualifications,background,expertise,intro,photo_path,ssb_photo_path,ssb_photo_caption,linkedin_url,instagram_url,website_url,is_published,is_sample,sort_order,created_at";
 
 /**
  * What the homepage may show. RLS already hides unpublished or non-consented
@@ -125,18 +127,24 @@ export function checkPhoto(file: { type: string; size: number }): PhotoCheck {
   return { ok: true };
 }
 
-/** Only storage paths are stored; anything else is ignored. */
+/**
+ * Storage paths (`mentors/…`, `results/…`) or images committed under
+ * `public/mentors/…` / `public/results/…`. Anything else is ignored.
+ */
 export function safePhotoPath(path: string | null | undefined) {
   if (!path) return null;
   const clean = path.trim();
-  if (!/^(results|mentors)\/[A-Za-z0-9._/-]+$/.test(clean) || clean.includes("..")) return null;
+  if (clean.includes("..") || clean.includes("//")) return null;
+  if (!/^\/?(results|mentors)\/[A-Za-z0-9._/-]+$/.test(clean)) return null;
   return clean;
 }
 
 export function photoUrl(path: string | null | undefined) {
   const clean = safePhotoPath(path);
+  if (!clean) return null;
+  if (clean.startsWith("/")) return clean; // served from /public
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!clean || !base) return null;
+  if (!base) return null;
   return `${base.replace(/\/$/, "")}/storage/v1/object/public/${SHOWCASE_BUCKET}/${clean}`;
 }
 
@@ -235,6 +243,8 @@ export type MentorValues = {
   expertise: string[];
   intro: string | null;
   photo_path: string | null;
+  ssb_photo_path: string | null;
+  ssb_photo_caption: string | null;
   linkedin_url: string | null;
   instagram_url: string | null;
   website_url: string | null;
@@ -267,6 +277,8 @@ export function parseMentorForm(bag: FieldBag): ParseResult<MentorValues> {
       expertise: linesToList(text(bag, "expertise", 400)),
       intro: optionalText(bag, "intro", 800),
       photo_path: safePhotoPath(text(bag, "photoPath", 300)),
+      ssb_photo_path: safePhotoPath(text(bag, "ssbPhotoPath", 300)),
+      ssb_photo_caption: optionalText(bag, "ssbPhotoCaption", 200),
       linkedin_url: linkedin.value,
       instagram_url: instagram.value,
       website_url: website.value,
