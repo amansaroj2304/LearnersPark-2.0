@@ -13,7 +13,7 @@ export type MentorCardData = {
   photo: string | null;
 };
 
-export function MentorCard({ mentor }: { mentor: MentorCardData }) {
+export function MentorCard({ mentor, guest = false }: { mentor: MentorCardData; guest?: boolean }) {
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_1px_0_rgba(6,21,13,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-[0_24px_48px_-24px_rgba(6,21,13,0.35)] focus-within:border-gold/60">
       <div className="relative aspect-[4/5] overflow-hidden bg-ink">
@@ -33,6 +33,11 @@ export function MentorCard({ mentor }: { mentor: MentorCardData }) {
         )}
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(to_top,rgba(6,21,13,0.75),transparent)]" />
         <span aria-hidden className="absolute bottom-0 left-0 h-[3px] w-0 bg-gold transition-all duration-300 group-hover:w-full" />
+        {guest && (
+          <span className="absolute top-3 left-3 rounded-md bg-gold px-2 py-0.5 text-[10px] font-bold tracking-[0.14em] text-ink uppercase">
+            Distinguished guest
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
@@ -63,7 +68,7 @@ export function MentorCard({ mentor }: { mentor: MentorCardData }) {
             "mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-ink transition-colors group-hover:text-crimson",
           )}
         >
-          View Full Profile
+          {guest ? "View Profile" : "View Full Profile"}
           <ArrowRight aria-hidden className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
           <span className="sr-only">of {mentor.name}</span>
         </span>

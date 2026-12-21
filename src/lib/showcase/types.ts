@@ -48,6 +48,7 @@ export type ShowcaseMentor = {
   website_url: string | null;
   is_published: boolean;
   is_sample: boolean;
+  is_guest: boolean;
   sort_order: number;
   created_at: string;
 };
@@ -56,7 +57,7 @@ export const STORY_COLUMNS =
   "id,full_name,achievement,exam,entry,academy,selection_year,batch,testimonial,photo_path,video_url,consent_obtained,is_published,is_sample,sort_order,created_at";
 
 export const MENTOR_COLUMNS =
-  "id,slug,full_name,designation,qualifications,background,expertise,intro,photo_path,ssb_photo_path,ssb_photo_caption,linkedin_url,instagram_url,website_url,is_published,is_sample,sort_order,created_at";
+  "id,slug,full_name,designation,qualifications,background,expertise,intro,photo_path,ssb_photo_path,ssb_photo_caption,linkedin_url,instagram_url,website_url,is_published,is_sample,is_guest,sort_order,created_at";
 
 /**
  * What the homepage may show. RLS already hides unpublished or non-consented
@@ -249,6 +250,7 @@ export type MentorValues = {
   instagram_url: string | null;
   website_url: string | null;
   is_published: boolean;
+  is_guest: boolean;
 };
 
 export function parseMentorForm(bag: FieldBag): ParseResult<MentorValues> {
@@ -283,6 +285,7 @@ export function parseMentorForm(bag: FieldBag): ParseResult<MentorValues> {
       instagram_url: instagram.value,
       website_url: website.value,
       is_published: check(bag, "isPublished"),
+      is_guest: check(bag, "isGuest"),
     },
   };
 }

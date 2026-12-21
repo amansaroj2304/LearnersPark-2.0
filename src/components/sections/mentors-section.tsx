@@ -6,9 +6,11 @@ import { getPublicMentors } from "@/lib/showcase/queries";
 import { initials, photoUrl } from "@/lib/showcase/types";
 
 export async function MentorsSection() {
-  const mentors = await getPublicMentors();
+  const everyone = await getPublicMentors();
+  const mentors = everyone.filter((m) => !m.is_guest);
+  const guests = everyone.filter((m) => m.is_guest);
   // No authentic, approved profiles yet: keep the homepage clean.
-  if (mentors.length === 0) return null;
+  if (mentors.length === 0 && guests.length === 0) return null;
 
   return (
     <section
@@ -28,6 +30,7 @@ export async function MentorsSection() {
           className="mx-auto text-center [&>div]:justify-center"
         />
 
+        {mentors.length > 0 && (
         <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {mentors.map((mentor) => (
             <li key={mentor.id} className="h-full">
@@ -45,6 +48,37 @@ export async function MentorsSection() {
             </li>
           ))}
         </ul>
+        )}
+
+        {guests.length > 0 && (
+          <div className="mt-20 border-t border-ink/10 pt-14">
+            <div className="flex items-center gap-4">
+              <span aria-hidden className="h-[2px] w-10 shrink-0 bg-gold sm:w-14" />
+              <p className="text-[0.7rem] font-semibold tracking-[0.25em] text-ink/70 uppercase sm:text-xs">Distinguished guests</p>
+            </div>
+            <h3 className="mt-4 max-w-3xl text-[clamp(1.5rem,2.8vw,2.25rem)] leading-[1.15] font-extrabold tracking-[-0.02em] text-ink">
+              Senior officers who met and inspired our aspirants
+            </h3>
+            <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {guests.map((guest) => (
+                <li key={guest.id} className="h-full">
+                  <MentorCard
+                    guest
+                    mentor={{
+                      slug: guest.slug,
+                      name: guest.full_name,
+                      initials: initials(guest.full_name),
+                      designation: guest.designation,
+                      expertise: guest.expertise ?? [],
+                      intro: guest.intro,
+                      photo: photoUrl(guest.photo_path),
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </Container>
     </section>
   );

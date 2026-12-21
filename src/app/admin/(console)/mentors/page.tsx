@@ -70,6 +70,10 @@ function MentorForm({ mentor }: { mentor?: ShowcaseMentor }) {
             <input type="checkbox" name="isPublished" defaultChecked={mentor?.is_published ?? false} className="h-4 w-4 accent-[#6b0812]" />
             Show on the homepage
           </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="isGuest" defaultChecked={mentor?.is_guest ?? false} className="h-4 w-4 accent-[#6b0812]" />
+            Distinguished guest (shown in the guest strip)
+          </label>
           <button className="h-10 rounded-lg bg-crimson px-5 text-sm font-bold text-white hover:bg-crimson-shape disabled:opacity-60">
             {mentor ? "Save changes" : "Add mentor"}
           </button>
@@ -159,6 +163,7 @@ export default async function AdminShowcaseMentorsPage({
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="font-bold text-ink">{mentor.full_name}</h2>
                       <Badge tone={mentor.is_published ? "green" : "grey"}>{mentor.is_published ? "Live" : "Draft"}</Badge>
+                      {mentor.is_guest && <Badge tone="amber">Guest</Badge>}
                     </div>
                     <p className="mt-0.5 text-sm text-crimson">{mentor.designation || "—"}</p>
                     <p className="mt-0.5 text-xs text-ink/55">{(mentor.expertise ?? []).join(" · ") || "No expertise listed"}</p>
