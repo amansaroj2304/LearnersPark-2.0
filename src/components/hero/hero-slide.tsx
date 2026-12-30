@@ -52,25 +52,25 @@ export function HeroSlideView({ slide, eager }: { slide: HeroSlide; eager: boole
           </div>
 
           {desktop && (
-            <figure className="relative mx-auto w-full max-w-[240px] sm:max-w-[300px] lg:max-w-[500px]">
+            <figure className="relative mx-auto w-full max-w-[300px] sm:max-w-[420px] lg:max-w-[640px]">
               <DiamondShape className="absolute top-[-12%] left-[-20%] h-[124%] w-auto text-crimson-shape" />
               <div
                 aria-hidden
                 className="absolute -inset-3 rounded-[34px] border-2 border-crimson/25 sm:-inset-4"
               />
-              <div className="relative aspect-square overflow-hidden rounded-[28px] bg-[#e7e9dc] shadow-[0_18px_40px_-18px_rgba(28,30,24,0.45)]">
+              <div className="relative aspect-video overflow-hidden rounded-[24px] bg-[#e7e9dc] shadow-[0_18px_40px_-18px_rgba(28,30,24,0.45)]">
                 <Image
                   src={desktop}
                   alt={slide.alt_text}
                   fill
-                  sizes="(min-width: 1024px) 520px, (min-width: 640px) 300px, 240px"
+                  sizes="(min-width: 1024px) 640px, (min-width: 640px) 420px, 300px"
                   priority={eager}
                   loading={eager ? undefined : "lazy"}
-                  className={`object-cover object-[50%_22%] ${mobile !== desktop ? "hidden sm:block" : ""}`}
+                  className={`object-contain ${mobile !== desktop ? "hidden sm:block" : ""}`}
                 />
                 {mobile && mobile !== desktop && (
                   // eslint-disable-next-line @next/next/no-img-element -- art-directed mobile crop
-                  <img src={mobile} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-[50%_22%] sm:hidden" />
+                  <img src={mobile} alt="" aria-hidden className="absolute inset-0 h-full w-full object-contain sm:hidden" />
                 )}
               </div>
             </figure>
