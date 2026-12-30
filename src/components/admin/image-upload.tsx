@@ -8,13 +8,14 @@ import { checkPhoto, photoUrl } from "@/lib/showcase/types";
 import { cn } from "@/lib/utils";
 
 const MAX_EDGE = 1600;
+const MAX_EDGE_HERO = 2400;
 const QUALITY = 0.85;
 
 /** Downscale and re-encode in the browser so storage only ever receives WebP. */
-async function compress(file: File): Promise<File> {
+async function compress(file: File, maxEdge: number): Promise<File> {
   try {
     const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
     const width = Math.round(bitmap.width * scale);
     const height = Math.round(bitmap.height * scale);
     const canvas = document.createElement("canvas");
@@ -46,7 +47,7 @@ export function ImageUpload({
   label = "Photograph",
   aspect = "aspect-[4/5]",
 }: {
-  kind: "results" | "mentors" | "exams";
+  kind: "results" | "mentors" | "exams" | "hero";
   initialPath?: string | null;
   label?: string;
   aspect?: string;
@@ -76,7 +77,7 @@ export function ImageUpload({
     setPreview(localUrl);
 
     try {
-      const optimised = await compress(file);
+      const optimised = await compress(file, kind === "hero" ? MAX_EDGE_HERO : MAX_EDGE);
       const target = await createUploadTarget(kind, extensionFor(optimised.type));
       if (!target.ok) throw new Error(target.message);
       await uploadWithProgress(

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { canWrite, getAdminState } from "@/lib/admin/auth";
 import { getServiceClient } from "@/lib/supabase/service";
-import { SHOWCASE_BUCKET, inAdminOrder } from "./types";
+import { SHOWCASE_BUCKET } from "./types";
 
 export type Admin = { adminId: string; service: SupabaseClient };
 
@@ -54,7 +54,7 @@ export type UploadTarget = { path: string; token: string };
  */
 export async function createImageUploadTarget(
   admin: Admin,
-  kind: "results" | "mentors" | "exams",
+  kind: "results" | "mentors" | "exams" | "hero",
   ext: string,
 ): Promise<{ ok: true; target: UploadTarget } | { ok: false; message: string }> {
   const safeExt = ext.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "webp";
@@ -75,12 +75,17 @@ export async function removeStoredPhoto(admin: Admin, path: string | null | unde
 }
 
 /** Swap sort_order with the previous/next record in the same table. */
-export async function moveInOrder(admin: Admin, table: "success_stories" | "showcase_mentors", id: string, direction: "up" | "down") {
+export async function moveInOrder(admin: Admin, table: "success_stories" | "showcase_mentors" | "hero_carousel_slides", id: string, direction: "up" | "down") {
   const { data } = await admin.service
     .from(table)
-    .select("id,sort_order,created_at,is_sample")
+    .select(table === "hero_carousel_slides" ? "id,sort_order,created_at" : "id,sort_order,created_at,is_sample")
     .limit(500);
-  const rows = inAdminOrder((data ?? []) as { id: string; sort_order: number; created_at: string; is_sample: boolean }[]);
+  type Row = { id: string; sort_order: number; created_at: string; is_sample?: boolean };
+  // Samples last, then homepage order (same rule as inAdminOrder).
+  const rows = [...((data ?? []) as unknown as Row[])].sort((a, b) => {
+    const sample = Number(a.is_sample ?? false) - Number(b.is_sample ?? false);
+    return sample || a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at);
+  });
   const index = rows.findIndex((r) => r.id === id);
   if (index < 0) return false;
   const swapWith = direction === "up" ? index - 1 : index + 1;
@@ -90,7 +95,7 @@ export async function moveInOrder(admin: Admin, table: "success_stories" | "show
   const reordered = [...rows];
   [reordered[index], reordered[swapWith]] = [reordered[swapWith], reordered[index]];
   await Promise.all(
-    reordered.map((row, position) =>
+    reordered.map((row: Row, position: number) =>
       row.sort_order === position ? null : admin.service.from(table).update({ sort_order: position }).eq("id", row.id),
     ),
   );
@@ -98,7 +103,7 @@ export async function moveInOrder(admin: Admin, table: "success_stories" | "show
 }
 
 /** Next free position at the end of the list. */
-export async function nextSortOrder(admin: Admin, table: "success_stories" | "showcase_mentors") {
+export async function nextSortOrder(admin: Admin, table: "success_stories" | "showcase_mentors" | "hero_carousel_slides") {
   const { data } = await admin.service.from(table).select("sort_order").order("sort_order", { ascending: false }).limit(1);
   const top = (data?.[0] as { sort_order: number } | undefined)?.sort_order ?? -1;
   return top + 1;

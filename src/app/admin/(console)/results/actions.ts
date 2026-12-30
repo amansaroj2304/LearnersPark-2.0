@@ -31,11 +31,11 @@ function refreshPublic() {
 }
 
 export async function createUploadTarget(
-  kind: "results" | "mentors" | "exams",
+  kind: "results" | "mentors" | "exams" | "hero",
   ext: string,
 ): Promise<{ ok: true; target: UploadTarget } | { ok: false; message: string }> {
   const admin = await requireShowcaseAdmin(PATH);
-  if (kind !== "results" && kind !== "mentors" && kind !== "exams") return { ok: false, message: "Unknown image type." };
+  if (kind !== "results" && kind !== "mentors" && kind !== "exams" && kind !== "hero") return { ok: false, message: "Unknown image type." };
   return createImageUploadTarget(admin, kind, ext);
 }
 

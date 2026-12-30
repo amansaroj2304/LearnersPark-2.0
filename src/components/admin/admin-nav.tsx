@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   Award,
+  Images,
   BookOpenCheck,
   ClipboardList,
   GraduationCap,
@@ -34,6 +35,7 @@ const items = [
   { href: "/admin/mentorship", label: "Mentorship", icon: UserRound },
   { href: "/admin/results", label: "Results", icon: Trophy },
   { href: "/admin/mentors", label: "Homepage mentors", icon: Award },
+  { href: "/admin/homepage", label: "Homepage carousel", icon: Images },
   { href: "/admin/logins", label: "Login activity", icon: LogIn },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText },
   { href: "/admin/account", label: "Account", icon: KeyRound },
