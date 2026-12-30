@@ -161,3 +161,95 @@ test("each examination has a default banner that an admin upload overrides", asy
   delete process.env.NEXT_PUBLIC_SUPABASE_URL;
   assert.equal(examBanner({ slug: "nda", banner_path: "../x.webp" }), "/exams/nda.webp");
 });
+
+// ---------------------------------------------------------------------------
+// NDA batches (lib/exams/batches.ts)
+// ---------------------------------------------------------------------------
+import {
+  DEFAULT_BATCHES,
+  batchDashboardPath,
+  batchPath,
+  canRegister,
+  defaultBatches,
+  enrolmentErrorMessage,
+  formatBatchDate,
+  isBatchFull,
+  minDob,
+  parseRegistration,
+  registrationLabel,
+  seatsLeft,
+  type BatchWithSeats,
+} from "../src/lib/exams/batches";
+
+const sierra = (patch: Partial<BatchWithSeats> = {}): BatchWithSeats => ({ ...DEFAULT_BATCHES[0], ...patch });
+
+test("NDA ships with the open Sierra 20 batch", () => {
+  const nda = defaultBatches("nda");
+  assert.equal(nda.length, 1);
+  assert.equal(nda[0].name, "Sierra 20");
+  assert.equal(nda[0].slug, "sierra-20");
+  assert.equal(nda[0].registration_status, "open");
+  assert.equal(nda[0].capacity, null);
+  assert.deepEqual(defaultBatches("cdse"), []);
+});
+
+test("seats and registration state", () => {
+  assert.equal(seatsLeft({ capacity: null, registered: 5 }), null);
+  assert.equal(seatsLeft({ capacity: 30, registered: 28 }), 2);
+  assert.equal(seatsLeft({ capacity: 30, registered: 40 }), 0);
+  assert.equal(isBatchFull(sierra({ capacity: 30, registered: 30 })), true);
+  assert.equal(canRegister(sierra({ capacity: 30, registered: 29 })), true);
+  assert.equal(canRegister(sierra({ capacity: 30, registered: 30 })), false);
+  assert.equal(canRegister(sierra({ registration_status: "closed" })), false);
+  assert.equal(canRegister(sierra()), true);
+});
+
+test("registration labels never invent seats", () => {
+  assert.equal(registrationLabel(sierra()), "Registration open");
+  assert.equal(registrationLabel(sierra({ capacity: 30, registered: 28 })), "Registration open · 2 seats left");
+  assert.equal(registrationLabel(sierra({ capacity: 30, registered: 30 })), "Batch full");
+  assert.equal(registrationLabel(sierra({ registration_status: "closed" })), "Registration closed");
+});
+
+test("batch URLs", () => {
+  assert.equal(batchPath("nda", "sierra-20"), "/written-examination/nda/batches/sierra-20");
+  assert.equal(batchDashboardPath("nda"), "/written-examination/nda/dashboard");
+});
+
+test("batch dates are optional and formatted in IST", () => {
+  assert.equal(formatBatchDate(null), null);
+  assert.equal(formatBatchDate(""), null);
+  assert.equal(formatBatchDate("2026-13-45"), null);
+  assert.match(formatBatchDate("2027-01-15")!, /2027/);
+});
+
+test("registration form validation", () => {
+  const now = new Date("2026-12-30T00:00:00Z");
+  const ok = parseRegistration(
+    { fullName: "  Arjun Rao ", mobile: "9876543210", dateOfBirth: "2007-04-02", currentStatus: "Class 12" },
+    now,
+  );
+  assert.ok(ok.ok);
+  if (ok.ok) {
+    assert.equal(ok.values.full_name, "Arjun Rao");
+    assert.equal(ok.values.mobile, "9876543210");
+    assert.equal(ok.values.date_of_birth, "2007-04-02");
+  }
+  assert.ok(!parseRegistration({ fullName: "Arjun Rao", mobile: "98765", currentStatus: "Class 12" }, now).ok);
+  assert.ok(!parseRegistration({ fullName: "A", mobile: "9876543210", currentStatus: "Class 12" }, now).ok);
+  assert.ok(!parseRegistration({ fullName: "Arjun Rao", mobile: "9876543210", dateOfBirth: "2030-01-01", currentStatus: "Class 12" }, now).ok);
+  assert.ok(!parseRegistration({ fullName: "Arjun Rao", mobile: "9876543210", currentStatus: "Alien" }, now).ok);
+  const optional = parseRegistration({ fullName: "Arjun Rao", mobile: "9876543210", currentStatus: "Class 12" }, now);
+  assert.ok(optional.ok);
+  const floor = minDob(now);
+  assert.match(floor, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(floor <= "2014-01-02" && floor >= "2013-12-30", "age 13 floor");
+  assert.ok(!parseRegistration({ fullName: "Arjun Rao", mobile: "9876543210", dateOfBirth: floor, currentStatus: "Class 12" }, now).ok === false);
+});
+
+test("database errors map to friendly messages", () => {
+  assert.notEqual(enrolmentErrorMessage({ message: "BATCH_FULL" }), "BATCH_FULL");
+  assert.notEqual(enrolmentErrorMessage({ message: "BATCH_CLOSED" }), "BATCH_CLOSED");
+  assert.notEqual(enrolmentErrorMessage({ code: "23505" }), "23505");
+  assert.ok(enrolmentErrorMessage(null).length > 0);
+});

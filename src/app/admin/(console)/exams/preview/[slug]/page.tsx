@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { ExamDetailView } from "@/components/exams/exam-detail-view";
 import { canWrite, getAdminState } from "@/lib/admin/auth";
 import { getAllExaminations, getExaminationForAdmin } from "@/lib/exams/queries";
+import { getBatchesForExam } from "@/lib/exams/batch-queries";
 
 export const instant = false;
 
@@ -22,6 +23,7 @@ export default async function AdminExamPreviewPage({ params }: { params: Promise
   const exam = await getExaminationForAdmin(slug);
   if (!exam) notFound();
   const others = (await getAllExaminations()).filter((e) => e.slug !== exam.slug);
+  const batches = await getBatchesForExam(exam.slug);
 
   return (
     <>
@@ -34,7 +36,7 @@ export default async function AdminExamPreviewPage({ params }: { params: Promise
         )}
       </div>
       <div className="overflow-hidden">
-        <ExamDetailView exam={exam} others={others} audience={{ isAdmin: true }} preview />
+        <ExamDetailView exam={exam} others={others} batches={batches} audience={{ isAdmin: true }} preview />
       </div>
     </>
   );

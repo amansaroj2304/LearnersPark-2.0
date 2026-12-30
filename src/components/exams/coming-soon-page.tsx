@@ -5,6 +5,8 @@ import { buttonClasses } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { HudRing, TopoLines } from "@/components/ui/decor";
 import { bannerAlt, examBanner, launchLabel, type Examination } from "@/lib/exams/types";
+import type { BatchWithSeats } from "@/lib/exams/batches";
+import { BatchesSection } from "./batches-section";
 import { ExamArt } from "./exam-art";
 import { ExaminationStatusBadge } from "./status-badge";
 
@@ -18,10 +20,14 @@ export function ComingSoonPage({
   exam,
   others = [],
   preview = false,
+  batches = [],
+  enrolledBatchSlug = null,
 }: {
   exam: Examination;
   others?: Examination[];
   preview?: boolean;
+  batches?: BatchWithSeats[];
+  enrolledBatchSlug?: string | null;
 }) {
   const launch = launchLabel(exam.launch_date);
   const banner = examBanner(exam);
@@ -152,6 +158,8 @@ export function ComingSoonPage({
           </div>
         </Container>
       </section>
+
+      <BatchesSection exam={exam} batches={batches} enrolledBatchSlug={enrolledBatchSlug} />
 
       {others.length > 0 && (
         <section aria-labelledby="others-title" className="border-t border-ink/10 bg-white py-12">

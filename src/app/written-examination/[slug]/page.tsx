@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { ExamDetailView } from "@/components/exams/exam-detail-view";
 import { examAccess } from "@/lib/exams/access";
 import { getExaminationBySlug, getExaminations } from "@/lib/exams/queries";
+import { getBatchesForExam, getMyEnrolmentForExam } from "@/lib/exams/batch-queries";
 
 export const instant = false;
 
@@ -42,12 +43,22 @@ export default async function ExaminationDetailPage({ params }: Params) {
   const exam = await getExaminationBySlug(slug);
   if (!exam) notFound();
 
-  const others = (await getExaminations()).filter((e) => e.slug !== exam.slug);
+  const [all, batches, mine] = await Promise.all([
+    getExaminations(),
+    getBatchesForExam(exam.slug),
+    getMyEnrolmentForExam(exam.slug),
+  ]);
+  const others = all.filter((e) => e.slug !== exam.slug);
 
   return (
     <>
       <SiteHeader />
-      <ExamDetailView exam={exam} others={others} />
+      <ExamDetailView
+        exam={exam}
+        others={others}
+        batches={batches}
+        enrolledBatchSlug={mine.enrolment?.batch.slug ?? null}
+      />
       <SiteFooter />
     </>
   );

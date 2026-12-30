@@ -29,6 +29,7 @@ const items = [
   { href: "/admin/opam", label: "OPAM", icon: BrainCircuit },
   { href: "/admin/ssb", label: "SSB tests", icon: ShieldCheck },
   { href: "/admin/exams", label: "Written exams", icon: GraduationCap },
+  { href: "/admin/exams/batches", label: "Exam batches", icon: BookOpenCheck },
   { href: "/admin/dossier", label: "Daily drills", icon: ClipboardList },
   { href: "/admin/mentorship", label: "Mentorship", icon: UserRound },
   { href: "/admin/results", label: "Results", icon: Trophy },
