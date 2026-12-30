@@ -1,6 +1,22 @@
 import type { ReactNode } from "react";
 import { FileText, Info } from "lucide-react";
 
+export function availabilityNote(full: number, section: number): string {
+  const fullText = `${full} full ${full === 1 ? "test" : "tests"}`;
+  const sectionText = `${section} section ${section === 1 ? "test" : "tests"}`;
+
+  if (full > 0 && section > 0) {
+    return `All ${fullText} and ${sectionText} are currently available.`;
+  }
+  if (full > 0) {
+    return `All ${fullText} ${full === 1 ? "is" : "are"} currently available. Section tests will be added soon.`;
+  }
+  if (section > 0) {
+    return `All ${sectionText} ${section === 1 ? "is" : "are"} currently available. Full tests will be added soon.`;
+  }
+  return "New tests will be added soon.";
+}
+
 export function SummaryPanel({
   total,
   full,
@@ -39,10 +55,7 @@ export function SummaryPanel({
 
       <div className="mt-6 flex gap-3 border-t border-white/10 pt-6 text-sm text-white/80">
         <Info className="mt-0.5 h-5 w-5 shrink-0 text-white/70" strokeWidth={1.9} />
-        <p>
-          Both full tests are currently available. More section tests will be
-          added soon.
-        </p>
+        <p>{availabilityNote(full, section)}</p>
       </div>
     </aside>
   );
