@@ -1,9 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, BellRing, ShieldCheck } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { HudRing, TopoLines } from "@/components/ui/decor";
-import { launchLabel, type Examination } from "@/lib/exams/types";
+import { bannerAlt, examBanner, launchLabel, type Examination } from "@/lib/exams/types";
 import { ExamArt } from "./exam-art";
 import { ExaminationStatusBadge } from "./status-badge";
 
@@ -23,6 +24,7 @@ export function ComingSoonPage({
   preview?: boolean;
 }) {
   const launch = launchLabel(exam.launch_date);
+  const banner = examBanner(exam);
 
   return (
     <main id="main" className="flex-1 bg-bg-light">
@@ -83,8 +85,20 @@ export function ComingSoonPage({
               </div>
             </div>
 
-            <div className="relative hidden aspect-[12/7] lg:block">
-              <ExamArt slug={exam.slug} className="absolute inset-0 h-full w-full text-gold/85" />
+            <div className="relative hidden aspect-[12/7] overflow-hidden rounded-3xl border border-gold/30 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.9)] lg:block">
+              {banner ? (
+                <Image
+                  src={banner}
+                  alt={bannerAlt(exam)}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 40vw, 0vw"
+                  className="object-cover"
+                />
+              ) : (
+                <ExamArt slug={exam.slug} className="absolute inset-0 h-full w-full text-gold/85" />
+              )}
+              <div aria-hidden className="absolute inset-0 ring-1 ring-inset ring-white/10" />
             </div>
           </div>
         </Container>

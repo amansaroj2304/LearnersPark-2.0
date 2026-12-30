@@ -222,6 +222,34 @@ export function safeBannerPath(path: string | null | undefined) {
   return clean;
 }
 
+/**
+ * Default banner photographs committed under `public/exams/` (one per
+ * examination). Used when an administrator has not uploaded a banner for the
+ * examination in /admin/exams. Uploaded banners always win.
+ */
+export const DEFAULT_BANNERS: Record<string, string> = {
+  nda: "/exams/nda.webp", // NDA Salaria Square, Khadakwasla
+  cdse: "/exams/cdse.webp", // Indian Military Academy, Dehradun
+  afcat: "/exams/afcat.webp", // Air Force Academy, Dundigal
+  cgcat: "/exams/cgcat.webp", // Passing-out parade
+};
+
+/** Banner for an examination: admin-uploaded banner first, else the default photograph. */
+export function examBanner(exam: Pick<Examination, "slug" | "banner_path">) {
+  return bannerUrl(exam.banner_path) ?? DEFAULT_BANNERS[exam.slug] ?? null;
+}
+
+/** Alt text for an examination banner. */
+export function bannerAlt(exam: Pick<Examination, "slug" | "abbreviation">) {
+  const where: Record<string, string> = {
+    nda: "Salaria Square at the National Defence Academy, Khadakwasla",
+    cdse: "The Indian Military Academy, Dehradun, at night",
+    afcat: "The Air Force Academy, Dundigal",
+    cgcat: "A cadets' passing-out parade on a parade ground",
+  };
+  return `${exam.abbreviation} written examination — ${where[exam.slug] ?? "defence academy"}`;
+}
+
 export function bannerUrl(path: string | null | undefined) {
   const clean = safeBannerPath(path);
   if (!clean) return null;

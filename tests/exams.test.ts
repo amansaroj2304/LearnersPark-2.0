@@ -148,3 +148,16 @@ test("proxy slug list stays in sync with the built-in examinations", async () =>
   const { EXAM_SLUGS } = await import("../src/lib/exams/slugs");
   assert.deepEqual([...EXAM_SLUGS], DEFAULT_EXAMINATIONS.map((e) => e.slug));
 });
+
+test("each examination has a default banner that an admin upload overrides", async () => {
+  const { DEFAULT_BANNERS, examBanner } = await import("../src/lib/exams/types");
+  for (const e of DEFAULT_EXAMINATIONS) {
+    assert.equal(examBanner({ slug: e.slug, banner_path: null }), DEFAULT_BANNERS[e.slug]);
+    assert.match(DEFAULT_BANNERS[e.slug], /^\/exams\/[a-z]+\.webp$/);
+  }
+  // An uploaded banner (storage path) wins when the Supabase URL is configured.
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+  assert.equal(examBanner({ slug: "nda", banner_path: "exams/custom.webp" }), "https://example.supabase.co/storage/v1/object/public/site-assets/exams/custom.webp");
+  delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+  assert.equal(examBanner({ slug: "nda", banner_path: "../x.webp" }), "/exams/nda.webp");
+});
