@@ -6,44 +6,20 @@ import { TestCard, type CsssTest } from "@/components/csss/test-card";
 import { TestResultCard } from "@/components/csss/test-result-card";
 import { SummaryPanel } from "@/components/csss/summary-panel";
 import { Container } from "@/components/ui/container";
-import type { TestResultSummary } from "@/data/csss-tests";
+import { csssTests, type TestResultSummary } from "@/data/csss-tests";
 import { cn } from "@/lib/utils";
 
-const tests: CsssTest[] = [
-  {
-    id: "mock-01",
-    title: "CSSS Mock Test 01",
-    kind: "full",
-    sections: "All Sections",
-    questions: 70,
-    marks: 70,
-    minutes: 10,
-    languages: ["English", "Hindi"],
-    free: true,
-  },
-  {
-    id: "mock-02",
-    title: "CSSS Mock Test 02",
-    kind: "full",
-    sections: "All Sections",
-    questions: 70,
-    marks: 70,
-    minutes: 10,
-    languages: ["English", "Hindi"],
-    free: true,
-  },
-  {
-    id: "mock-03",
-    title: "CSSS Mock Test 03",
-    kind: "full",
-    sections: "All Sections",
-    questions: 70,
-    marks: 70,
-    minutes: 10,
-    languages: ["English", "Hindi"],
-    free: true,
-  },
-];
+const tests: CsssTest[] = Object.values(csssTests).map((test) => ({
+  id: test.id,
+  title: test.title,
+  kind: "full",
+  sections: "All Sections",
+  questions: test.questions.filter(Boolean).length,
+  marks: test.questions.filter(Boolean).length,
+  minutes: test.durationMinutes,
+  languages: ["English", "Hindi"],
+  free: true,
+}));
 
 const tabs = [
   { id: "all", label: "All" },
