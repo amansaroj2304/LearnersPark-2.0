@@ -17,17 +17,21 @@ import { ExaminationStatusBadge } from "./status-badge";
  */
 export function ExaminationCard({
   exam,
+  entry,
   className,
   style,
 }: {
   exam: Examination;
+  /** Per-student destination: batch dashboard, batch registration or exam page. */
+  entry?: { href: string; label: string };
   className?: string;
   style?: React.CSSProperties;
 }) {
   const banner = examBanner(exam);
   const launch = launchLabel(exam.launch_date);
   const active = exam.status === "active";
-  const href = `/written-examination/${exam.slug}`;
+  const href = entry?.href ?? `/written-examination/${exam.slug}`;
+  const cta = entry?.label ?? resourceCtaLabel(exam);
 
   return (
     <article
@@ -119,7 +123,7 @@ export function ExaminationCard({
         <div className="mt-auto pt-6">
           {active ? (
             <Link href={href} className={buttonClasses("primary", "md", "relative z-10 w-full gap-2")}>
-              {resourceCtaLabel(exam)}
+              {cta}
               <ArrowRight className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
             </Link>
           ) : (

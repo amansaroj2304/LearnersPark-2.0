@@ -4,6 +4,8 @@ import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/utils";
 import { moduleLabel, type Examination } from "@/lib/exams/types";
 import { ExaminationStatusBadge } from "./status-badge";
+import { BatchesSection } from "./batches-section";
+import type { BatchWithSeats } from "@/lib/exams/batches";
 
 /**
  * ExaminationResourceContainer — the shell every future resource module
@@ -16,9 +18,13 @@ import { ExaminationStatusBadge } from "./status-badge";
  */
 export function ExaminationResourceContainer({
   exam,
+  batches = [],
+  enrolledBatchSlug = null,
   children,
 }: {
   exam: Examination;
+  batches?: BatchWithSeats[];
+  enrolledBatchSlug?: string | null;
   children?: React.ReactNode;
 }) {
   const modules = exam.enabled_modules;
@@ -77,6 +83,8 @@ export function ExaminationResourceContainer({
           </div>
         )}
       </Container>
+
+      {batches.length > 0 && <BatchesSection exam={exam} batches={batches} enrolledBatchSlug={enrolledBatchSlug} />}
     </main>
   );
 }

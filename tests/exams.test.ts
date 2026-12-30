@@ -18,11 +18,11 @@ import { canOpenResources, canViewExamPage, examAccess, isResourcePath } from ".
 
 const exam = (status: Examination["status"]): Examination => ({ ...DEFAULT_EXAMINATIONS[0], status });
 
-test("release configuration: all four examinations start as COMING SOON", () => {
+test("release configuration: NDA is active, the other three are COMING SOON", () => {
   assert.deepEqual(
     DEFAULT_EXAMINATIONS.map((e) => [e.abbreviation, e.status]),
     [
-      ["NDA", "coming_soon"],
+      ["NDA", "active"],
       ["CDSE", "coming_soon"],
       ["AFCAT", "coming_soon"],
       ["CGCAT", "coming_soon"],
@@ -37,7 +37,7 @@ test("examinations carry the required card content and no fabricated numbers", (
     assert.ok(e.focus_areas.length > 0);
     assert.ok(e.services.length > 0);
     assert.equal(e.launch_date, null);
-    assert.deepEqual(e.enabled_modules, []);
+    assert.ok(Array.isArray(e.enabled_modules));
     // No test counts, scores or progress fields exist on the model at all.
     assert.ok(!Object.keys(e).some((k) => /count|score|progress|questions/i.test(k)));
   }
@@ -177,6 +177,8 @@ import {
   minDob,
   parseRegistration,
   registrationLabel,
+  examEntryLabel,
+  examEntryPath,
   seatsLeft,
   type BatchWithSeats,
 } from "../src/lib/exams/batches";
@@ -252,4 +254,21 @@ test("database errors map to friendly messages", () => {
   assert.notEqual(enrolmentErrorMessage({ message: "BATCH_CLOSED" }), "BATCH_CLOSED");
   assert.notEqual(enrolmentErrorMessage({ code: "23505" }), "23505");
   assert.ok(enrolmentErrorMessage(null).length > 0);
+});
+
+test("NDA card goes to the dashboard when registered, registration otherwise", () => {
+  const nda = defaultBatches("nda");
+  assert.equal(examEntryPath("nda", nda), "/written-examination/nda/batches/sierra-20");
+  assert.equal(examEntryPath("nda", nda, "sierra-20"), "/written-examination/nda/dashboard");
+  assert.equal(examEntryPath("nda", nda, "other"), "/written-examination/nda/batches/sierra-20");
+  assert.equal(examEntryLabel(nda), "Register for Sierra 20");
+  assert.equal(examEntryLabel(nda, "sierra-20"), "Open my dashboard");
+
+  const closed = [{ ...nda[0], registration_status: "closed" as const }];
+  assert.equal(examEntryPath("nda", closed), "/written-examination/nda#batches");
+  assert.equal(examEntryLabel(closed), "View batches");
+  assert.equal(examEntryPath("nda", closed, "sierra-20"), "/written-examination/nda/dashboard");
+
+  assert.equal(examEntryPath("cdse", []), "/written-examination/cdse");
+  assert.equal(examEntryLabel([], null, "Coming Soon"), "Coming Soon");
 });

@@ -91,6 +91,27 @@ export function batchDashboardPath(examSlug: string) {
   return `/written-examination/${examSlug}/dashboard`;
 }
 
+export type ExamEntry = { href: string; label: string };
+
+/**
+ * Where an examination card leads: the batch dashboard for a registered
+ * student, the open batch's registration for everyone else, and the normal
+ * examination page when the examination has no batches.
+ */
+export function examEntryPath(examSlug: string, batches: BatchWithSeats[], enrolledBatchSlug?: string | null) {
+  if (!batches.length) return `/written-examination/${examSlug}`;
+  if (enrolledBatchSlug && batches.some((b) => b.slug === enrolledBatchSlug)) return batchDashboardPath(examSlug);
+  const open = batches.find(canRegister);
+  return open ? batchPath(examSlug, open.slug) : `/written-examination/${examSlug}#batches`;
+}
+
+export function examEntryLabel(batches: BatchWithSeats[], enrolledBatchSlug?: string | null, fallback = "Coming Soon") {
+  if (!batches.length) return fallback;
+  if (enrolledBatchSlug && batches.some((b) => b.slug === enrolledBatchSlug)) return "Open my dashboard";
+  const open = batches.find(canRegister);
+  return open ? `Register for ${open.name}` : "View batches";
+}
+
 export function formatBatchDate(value: string | null | undefined) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const d = new Date(`${value}T00:00:00Z`);

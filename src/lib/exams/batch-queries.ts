@@ -6,6 +6,9 @@ import {
   BATCH_COLUMNS,
   ENROLMENT_COLUMNS,
   defaultBatches,
+  examEntryLabel,
+  examEntryPath,
+  type ExamEntry,
   type BatchWithSeats,
   type Enrolment,
   type ExamBatch,
@@ -104,4 +107,21 @@ export async function getMyEnrolmentForExam(examSlug: string) {
   const { student, enrolments } = await getMyEnrolments();
   const match = enrolments.find((e) => e.batch.examination_slug === examSlug) ?? null;
   return { student, enrolment: match };
+}
+
+/** Card entry points for every listed examination (dashboard / registration / page). */
+export async function getExamEntries(exams: { slug: string }[]) {
+  const { enrolments } = await getMyEnrolments();
+  const entries: Record<string, ExamEntry> = {};
+  await Promise.all(
+    exams.map(async (exam) => {
+      const batches = await getBatchesForExam(exam.slug);
+      const enrolled = enrolments.find((e) => e.batch.examination_slug === exam.slug)?.batch.slug ?? null;
+      entries[exam.slug] = {
+        href: examEntryPath(exam.slug, batches, enrolled),
+        label: examEntryLabel(batches, enrolled),
+      };
+    }),
+  );
+  return entries;
 }

@@ -173,7 +173,7 @@ export default async function BatchRegistrationPage({ params, searchParams }: Pa
               ))}
             </ul>
             <p className="mt-6 border-t border-white/10 pt-4 text-xs leading-relaxed text-white/50">
-              The examination itself is still coming soon. Your dashboard shows exactly what is available — nothing more.
+              Your dashboard shows exactly what is available for your batch — nothing more.
             </p>
           </aside>
         </div>
