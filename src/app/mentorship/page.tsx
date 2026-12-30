@@ -81,17 +81,17 @@ export default async function MentorshipPage() {
               A complete mentoring ecosystem inside Learners Park: a structured roadmap, evaluated
               psychology and GTO practice, live sessions and a permanent record of every attempt.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               {context ? (
-                <Link href="/mentorship/dashboard" className={buttonClasses("primary", "md", "gap-2")}>
+                <Link href="/mentorship/dashboard" className={buttonClasses("primary", "md", "w-full max-w-full whitespace-normal text-center px-5 sm:w-auto sm:whitespace-nowrap sm:px-7")}>
                   Open my mentorship dashboard <ArrowRight className="h-4 w-4" />
                 </Link>
               ) : (
-                <Link href="/login?next=/mentorship/dashboard" className={buttonClasses("primary", "md", "gap-2")}>
+                <Link href="/login?next=/mentorship/dashboard" className={buttonClasses("primary", "md", "w-full max-w-full whitespace-normal text-center px-5 sm:w-auto sm:whitespace-nowrap sm:px-7")}>
                   Start free <ArrowRight className="h-4 w-4" />
                 </Link>
               )}
-              <Link href="#included" className={buttonClasses("outline", "md")}>
+              <Link href="#included" className={buttonClasses("outline", "md", "w-full sm:w-auto")}>
                 See what is included
               </Link>
             </div>

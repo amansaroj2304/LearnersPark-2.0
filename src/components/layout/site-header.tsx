@@ -11,7 +11,7 @@ import { navLinks } from "@/lib/data";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 bg-white shadow-[0_1px_0_rgba(6,21,13,0.07)]">
-      <Container className="relative flex h-[68px] items-center justify-between gap-4 md:h-[83px]">
+      <Container className="relative flex h-[68px] items-center justify-between gap-2 sm:gap-4 md:h-[83px]">
         <div className="flex items-center gap-2">
           <MobileNav
             links={[
@@ -21,7 +21,7 @@ export function SiteHeader() {
             ]}
           />
           <Link href="/" aria-label="Learners Park home" className="flex shrink-0 items-center">
-            <Logo className="h-9 w-auto sm:h-11 md:h-12 lg:h-14" />
+            <Logo className="h-6 w-auto min-[360px]:h-8 sm:h-11 md:h-12 lg:h-14" />
           </Link>
         </div>
         <nav
@@ -60,7 +60,7 @@ export function SiteHeader() {
               className={buttonClasses(
                 "primary",
                 "sm",
-                "gap-2 md:h-12 md:gap-2.5 md:px-9 md:text-[0.95rem]",
+                "gap-2 px-4 sm:px-5 md:h-12 md:gap-2.5 md:px-9 md:text-[0.95rem]",
               )}
             >
               Get Started
