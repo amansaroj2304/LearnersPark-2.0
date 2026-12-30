@@ -59,7 +59,7 @@ export function WrittenExamSection({
               <span aria-hidden className="mx-2 text-crimson">•</span> CGCAT
             </p>
             <div className="mt-8">
-              <Link href="/written-examination" className={buttonClasses("primary", "lg", "w-full gap-2.5 sm:w-auto sm:min-w-[17rem]")}>
+              <Link href="/written-examination" className={buttonClasses("primary", "lg", "w-full gap-2.5 px-5 whitespace-normal text-center sm:w-auto sm:min-w-[17rem] sm:whitespace-nowrap sm:px-8")}>
                 Explore Written Examination
                 <ArrowRight className="h-4.5 w-4.5" strokeWidth={2.6} aria-hidden="true" />
               </Link>
