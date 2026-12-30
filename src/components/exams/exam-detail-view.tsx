@@ -1,5 +1,6 @@
 import { examAccess, canOpenResources, type ExamAudience } from "@/lib/exams/access";
 import type { Examination } from "@/lib/exams/types";
+import type { BatchWithSeats } from "@/lib/exams/batches";
 import { ComingSoonPage } from "./coming-soon-page";
 import { ExaminationResourceContainer } from "./resource-container";
 
@@ -13,15 +14,19 @@ export function ExamDetailView({
   others,
   audience,
   preview = false,
+  batches = [],
+  enrolledBatchSlug = null,
 }: {
   exam: Examination;
   others?: Examination[];
   audience?: ExamAudience;
   preview?: boolean;
+  batches?: BatchWithSeats[];
+  enrolledBatchSlug?: string | null;
 }) {
   const access = examAccess(exam, audience);
   if (canOpenResources(access)) {
     return <ExaminationResourceContainer exam={exam} />;
   }
-  return <ComingSoonPage exam={exam} others={others} preview={preview} />;
+  return <ComingSoonPage exam={exam} others={others} preview={preview} batches={batches} enrolledBatchSlug={enrolledBatchSlug} />;
 }

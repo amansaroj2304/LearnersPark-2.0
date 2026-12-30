@@ -96,7 +96,7 @@ export async function proxy(request: NextRequest) {
 
   const isProtected = protectedRoutes.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),
-  );
+  ) || /^\/written-examination\/[^/]+\/dashboard(\/|$)/.test(pathname);
 
   if (isProtected && !claims) {
     const url = request.nextUrl.clone();

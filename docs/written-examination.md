@@ -86,3 +86,17 @@ After a rollback the public section falls back to the built-in configuration; to
 ## Tests
 
 `npm test` covers statuses, ordering, the access guard, resource-path detection, launch-date and banner-path safety, form parsing and module validation (`tests/exams.test.ts`).
+
+## Batches and student batch dashboard (migration 0013)
+
+NDA (and later other examinations) can take batch registrations while the examination is still **Coming Soon**:
+
+1. Run `supabase/migrations/0013_written_exam_batches.sql` in the Supabase SQL Editor (after 0012). It seeds the NDA batch **Sierra 20** with registration open.
+2. The NDA Coming Soon page shows the batch cards (`/written-examination/nda#batches`). Until 0013 is applied, the built-in `DEFAULT_BATCHES` in `src/lib/exams/batches.ts` shows the same Sierra 20 card; registering then fails safely with "Batch registration is not available right now."
+3. **Register** → `/written-examination/<slug>/batches/<batch>` (login first via `/login?next=…`, same as mentorship). The form reuses the existing `students` row — no second account.
+4. After registering, **Open my batch dashboard** → `/written-examination/<slug>/dashboard`, the same workspace layout as `/mentorship/dashboard`. It shows batch, student ID, registration details and a progress bar that stays at 0% until real modules are published. No questions, scores or launch dates are shown.
+5. Admins manage batches and registrations at `/admin/exams/batches` (create batch, name, start date, capacity, open/closed, cancel/restore a registration). Every change is audited.
+
+Capacity and open/closed are enforced by the database trigger `exam_batch_guard()` (`BATCH_FULL`, `BATCH_CLOSED`, `BATCH_NOT_FOUND`), not only by the UI.
+
+Rollback: `drop table public.exam_batch_enrolments, public.exam_batches;` and `drop function public.exam_batch_guard();`. The pages fall back to the built-in Sierra 20 card.
