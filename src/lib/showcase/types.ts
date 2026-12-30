@@ -129,14 +129,14 @@ export function checkPhoto(file: { type: string; size: number }): PhotoCheck {
 }
 
 /**
- * Storage paths (`mentors/…`, `results/…`) or images committed under
- * `public/mentors/…` / `public/results/…`. Anything else is ignored.
+ * Storage paths (`mentors/…`, `results/…`, `exams/…`) or images committed under
+ * `public/mentors/…` / `public/results/…` / `public/exams/…`. Anything else is ignored.
  */
 export function safePhotoPath(path: string | null | undefined) {
   if (!path) return null;
   const clean = path.trim();
   if (clean.includes("..") || clean.includes("//")) return null;
-  if (!/^\/?(results|mentors)\/[A-Za-z0-9._/-]+$/.test(clean)) return null;
+  if (!/^\/?(results|mentors|exams)\/[A-Za-z0-9._/-]+$/.test(clean)) return null;
   return clean;
 }
 

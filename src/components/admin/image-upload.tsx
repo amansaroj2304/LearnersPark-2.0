@@ -46,7 +46,7 @@ export function ImageUpload({
   label = "Photograph",
   aspect = "aspect-[4/5]",
 }: {
-  kind: "results" | "mentors";
+  kind: "results" | "mentors" | "exams";
   initialPath?: string | null;
   label?: string;
   aspect?: string;
