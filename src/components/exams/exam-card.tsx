@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Lock } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { bannerUrl, launchLabel, resourceCtaLabel, type Examination } from "@/lib/exams/types";
+import { bannerAlt, examBanner, launchLabel, resourceCtaLabel, type Examination } from "@/lib/exams/types";
 import { ExamArt } from "./exam-art";
 import { ExaminationStatusBadge } from "./status-badge";
 
@@ -24,7 +24,7 @@ export function ExaminationCard({
   className?: string;
   style?: React.CSSProperties;
 }) {
-  const banner = bannerUrl(exam.banner_path);
+  const banner = examBanner(exam);
   const launch = launchLabel(exam.launch_date);
   const active = exam.status === "active";
   const href = `/written-examination/${exam.slug}`;
@@ -50,7 +50,7 @@ export function ExaminationCard({
         {banner ? (
           <Image
             src={banner}
-            alt={`${exam.abbreviation} written examination — ${exam.full_name}`}
+            alt={bannerAlt(exam)}
             fill
             sizes="(min-width: 1024px) 560px, 100vw"
             className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
@@ -61,7 +61,7 @@ export function ExaminationCard({
             className="absolute top-1/2 left-1/2 h-[78%] w-auto -translate-x-1/2 -translate-y-1/2 text-gold/80 transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
           />
         )}
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink/70 to-transparent" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-ink/85 via-ink/30 to-transparent" />
         <ExaminationStatusBadge status={exam.status} launch={launch} className="absolute top-4 right-4" />
         <p className="absolute bottom-4 left-5 text-[0.68rem] font-bold tracking-[0.22em] text-white/70 uppercase">
           Written Examination
