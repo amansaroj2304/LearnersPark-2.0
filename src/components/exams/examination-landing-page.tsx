@@ -12,7 +12,13 @@ import { ExaminationCard } from "./exam-card";
  * driven by the examination configuration, so activating an exam (status ->
  * Active from /admin/exams) changes these cards automatically.
  */
-export function ExaminationLandingPage({ exams }: { exams: Examination[] }) {
+export function ExaminationLandingPage({
+  exams,
+  entries = {},
+}: {
+  exams: Examination[];
+  entries?: Record<string, { href: string; label: string }>;
+}) {
   const comingSoon = exams.filter((e) => e.status === "coming_soon").length;
 
   return (
@@ -136,7 +142,7 @@ export function ExaminationLandingPage({ exams }: { exams: Examination[] }) {
 
           <div className="mt-10 grid gap-6 md:grid-cols-2 md:gap-7">
             {exams.map((exam, i) => (
-              <ExaminationCard key={exam.slug} exam={exam} style={{ animationDelay: `${120 + i * 90}ms` }} />
+              <ExaminationCard key={exam.slug} exam={exam} entry={entries[exam.slug]} style={{ animationDelay: `${120 + i * 90}ms` }} />
             ))}
           </div>
 

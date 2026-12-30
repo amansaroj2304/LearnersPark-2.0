@@ -121,8 +121,8 @@ export default async function BatchDashboard({ params, searchParams }: Params) {
                       <span className="text-xs text-white/60">{exam.full_name}</span>
                     </div>
                     <p className="mt-3 text-sm leading-relaxed text-white/70">
-                      The foundation of your defence journey is coming soon. As a {batch.name} member you get the first
-                      access as soon as each resource is published and verified.
+                      As a {batch.name} member you get the first access to each resource as soon as it is published
+                      and verified against the official notification.
                     </p>
                   </div>
                 </div>
@@ -162,7 +162,7 @@ export default async function BatchDashboard({ params, searchParams }: Params) {
                     <li key={id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                       <span className="text-sm font-semibold text-ink">{moduleLabel(id)}</span>
                       <span className="inline-flex items-center gap-1.5 rounded-md bg-gold/15 px-2 py-0.5 text-[11px] font-bold text-[#7a5c10] uppercase">
-                        <Sparkles className="h-3 w-3" aria-hidden="true" /> Coming soon
+                        <Sparkles className="h-3 w-3" aria-hidden="true" /> Opening soon
                       </span>
                     </li>
                   ))}

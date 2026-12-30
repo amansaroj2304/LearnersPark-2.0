@@ -26,7 +26,7 @@ export function ExamDetailView({
 }) {
   const access = examAccess(exam, audience);
   if (canOpenResources(access)) {
-    return <ExaminationResourceContainer exam={exam} />;
+    return <ExaminationResourceContainer exam={exam} batches={batches} enrolledBatchSlug={enrolledBatchSlug} />;
   }
   return <ComingSoonPage exam={exam} others={others} preview={preview} batches={batches} enrolledBatchSlug={enrolledBatchSlug} />;
 }

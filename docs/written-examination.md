@@ -100,3 +100,7 @@ NDA (and later other examinations) can take batch registrations while the examin
 Capacity and open/closed are enforced by the database trigger `exam_batch_guard()` (`BATCH_FULL`, `BATCH_CLOSED`, `BATCH_NOT_FOUND`), not only by the UI.
 
 Rollback: `drop table public.exam_batch_enrolments, public.exam_batches;` and `drop function public.exam_batch_guard();`. The pages fall back to the built-in Sierra 20 card.
+
+## NDA opened (migration 0014)
+
+`0014_nda_active.sql` sets NDA to **Active** with ten modules listed as "Opening soon". Without it the built-in default in `types.ts` already has NDA active. Examination cards (homepage + `/written-examination`) now go straight to `/written-examination/nda/batches/sierra-20` for new visitors, or to `/written-examination/nda/dashboard` for registered students (see `examEntryPath`). Admins can switch NDA back to Coming Soon from `/admin/exams`.

@@ -12,7 +12,13 @@ import { ExaminationStatusBadge } from "./status-badge";
  * Introduces the upcoming section without implying it is operational:
  * every examination is listed with its real status badge.
  */
-export function WrittenExamSection({ exams }: { exams: Examination[] }) {
+export function WrittenExamSection({
+  exams,
+  entries = {},
+}: {
+  exams: Examination[];
+  entries?: Record<string, { href: string; label: string }>;
+}) {
   if (exams.length === 0) return null;
 
   return (
@@ -64,7 +70,7 @@ export function WrittenExamSection({ exams }: { exams: Examination[] }) {
             {exams.map((exam) => (
               <li key={exam.slug}>
                 <Link
-                  href={`/written-examination/${exam.slug}`}
+                  href={entries[exam.slug]?.href ?? `/written-examination/${exam.slug}`}
                   className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-bg-light p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-[0_20px_40px_-30px_rgba(6,21,13,0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson/45 motion-reduce:hover:translate-y-0"
                 >
                   <ExamArt
