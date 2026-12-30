@@ -1,0 +1,27 @@
+import { examAccess, canOpenResources, type ExamAudience } from "@/lib/exams/access";
+import type { Examination } from "@/lib/exams/types";
+import { ComingSoonPage } from "./coming-soon-page";
+import { ExaminationResourceContainer } from "./resource-container";
+
+/**
+ * ExamDetailView — what a visitor sees at /written-examination/<slug>.
+ * The decision comes from ExaminationAccessGuard only; pages never branch on
+ * status themselves. Admins may preview a Coming Soon exam (read-only page).
+ */
+export function ExamDetailView({
+  exam,
+  others,
+  audience,
+  preview = false,
+}: {
+  exam: Examination;
+  others?: Examination[];
+  audience?: ExamAudience;
+  preview?: boolean;
+}) {
+  const access = examAccess(exam, audience);
+  if (canOpenResources(access)) {
+    return <ExaminationResourceContainer exam={exam} />;
+  }
+  return <ComingSoonPage exam={exam} others={others} preview={preview} />;
+}

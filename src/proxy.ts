@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isKnownSsbTestId } from "@/lib/ssb/ids";
+import { EXAM_SLUGS } from "@/lib/exams/slugs";
 import { DOSSIER_DAY_COUNT, isSetInRange, PPDT_SET_SLUGS, SRT_SET_SLUGS, TAT_SET_COUNT, WAT_SET_COUNT } from "@/lib/routes/limits";
 
 const protectedRoutes = ["/csss/test", "/progress"];
@@ -53,7 +54,12 @@ export async function proxy(request: NextRequest) {
   const isUnknownSrtSet = srtSetMatch
     ? !(SRT_SET_SLUGS as readonly string[]).includes(decodeURIComponent(srtSetMatch[1]))
     : false;
-  if (isUnknownPractice || isUnknownPpdtSet || isUnknownSrtSet) {
+  // Written examinations: only the configured slugs exist (see lib/exams/types).
+  const examMatch = /^\/written-examination\/([^/]+)\/?$/.exec(pathname);
+  const isUnknownExam = examMatch
+    ? !(EXAM_SLUGS as readonly string[]).includes(decodeURIComponent(examMatch[1]))
+    : false;
+  if (isUnknownPractice || isUnknownPpdtSet || isUnknownSrtSet || isUnknownExam) {
     const notFoundUrl = request.nextUrl.clone();
     notFoundUrl.pathname = "/404-page-not-found";
     notFoundUrl.search = "";

@@ -9,6 +9,8 @@ export type MobileNavLink = {
   label: string;
   href?: string;
   soon?: boolean;
+  ariaLabel?: string;
+  mobileLabel?: string;
 };
 
 export function MobileNav({ links }: { links: MobileNavLink[] }) {
@@ -106,10 +108,11 @@ export function MobileNav({ links }: { links: MobileNavLink[] }) {
                   <Link
                     key={link.label}
                     href={link.href}
+                    aria-label={link.ariaLabel}
                     onClick={() => setOpen(false)}
                     className="rounded-lg px-3 py-3 text-lg font-semibold text-ink hover:bg-ink/5"
                   >
-                    {link.label}
+                    {link.mobileLabel ?? link.label}
                   </Link>
                 ) : (
                   <span

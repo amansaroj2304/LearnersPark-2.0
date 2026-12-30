@@ -54,7 +54,7 @@ export type UploadTarget = { path: string; token: string };
  */
 export async function createImageUploadTarget(
   admin: Admin,
-  kind: "results" | "mentors",
+  kind: "results" | "mentors" | "exams",
   ext: string,
 ): Promise<{ ok: true; target: UploadTarget } | { ok: false; message: string }> {
   const safeExt = ext.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "webp";
